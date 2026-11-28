@@ -98,3 +98,13 @@ dialog::backdrop { background: #132018bb; }
   .input-row, .detail-grid { grid-template-columns: 1fr; }
   .input-row button { justify-self: start; }
 }
+
+.guide-intro {padding-block:clamp(1.4rem,4vw,3rem)}
+.guide-intro h1 {font-size:clamp(2.5rem,6vw,4.8rem);max-width:18ch}
+.guide-intro nav {display:flex;flex-wrap:wrap;gap:.5rem}
+.guide-intro .light-button {color:var(--ink)}
+.guide-modes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;margin-block:1.5rem}
+.guide-modes .report {margin:0}
+.guide-modes .report-meta {margin-bottom:.65rem}
+.occurrence-guide .workspace>section>p,.guide-notes {max-width:76ch}
+.guide-notes {margin-top:1.8rem}

@@ -1,7 +1,7 @@
 # Strange Skies Canada
 
 <!-- coolcode:guide -->
-Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation.
+Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
 <!-- /coolcode:guide -->
 
 An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports.
@@ -25,6 +25,10 @@ The [Transport Canada Open Government dataset](https://open.canada.ca/data/en/da
 The builder joins exact CADORS numbers and associates aircraft events using the occurrence plus aircraft number. It retains unmatched aircraft events separately. The site shows the occurrence table's HTTP modification date, the latest event date in the snapshot and the build date as separate values. Publication can lag behind the actual events.
 
 Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+
+## Explore other transport modes
+
+[Find Canadian transport occurrence records](https://coolcode.ca/strangeskies/occurrences.html) points directly to the TSB’s four Open Government catalogue records, their occurrence CSVs and English field dictionaries. It includes a rail investigation example. The daily CoolCode build collects CADORS aviation files only. The TSB publishes its own monthly datasets. Update the guide by checking the resource URLs and coverage in each federal catalogue entry, updating the review date in `web/occurrences.html`, exercising the guide links and pushing the change to main.
 
 ## Build and serve
 

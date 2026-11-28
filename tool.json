@@ -18,5 +18,11 @@
     "mode": "snapshot",
     "detail": "Transport Canada’s CADORS reports describe aviation occurrences, events and the aircraft involved.",
     "cadence": "Daily"
-  }
+  },
+  "use_cases": [
+    {
+      "title": "Find Canadian transport occurrence records",
+      "path": "occurrences.html"
+    }
+  ]
 }
