@@ -2,6 +2,8 @@
 
 <!-- coolcode:guide -->
 Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
+
+Terminal Pulse supplies airport passenger context. CADORS reporting coverage and passenger screening use different units.
 <!-- /coolcode:guide -->
 
 An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports.
