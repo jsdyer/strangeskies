@@ -117,11 +117,21 @@ def build_results(output, data, manifest):
             '<a href="/occurrenceatlas/">Compare Canadian transport occurrence datasets</a>',
         ),
         (
+            "halifax-stanfield-airport/", "Halifax Stanfield Airport aviation occurrence reports by year",
+            "Browse annual CADORS totals for Halifax Stanfield (CYHZ), recent report numbers and the passenger history for the same airport.",
+            lambda row: row[3] == "CYHZ",
+            {"q": "CYHZ"},
+            "The tally uses only reports with CYHZ in the aerodrome field. Halifax-area reports without that identifier are outside this count.",
+            '<a href="/terminalpulse/results/halifax-airport-passenger-traffic/">Halifax Stanfield passenger traffic history</a> · '
+            '<a href="/occurrenceatlas/records/a15h0002/">Read the TSB investigation of Air Canada Flight 624 at Halifax Stanfield</a>',
+        ),
+        (
             "vancouver-airport-laser-reports/", "Vancouver Airport laser interference reports",
             "Read annual CADORS counts and report numbers for laser interference reports listing Vancouver International Airport (CYVR).",
             lambda row: row[3] == "CYVR" and has_event(row, LASER),
             {"q": "CYVR", "event": LASER},
             "The tally requires both the CYVR aerodrome code and the Laser interference event label. Reports under a wider airspace label without CYVR in the aerodrome field fall outside this tally.",
+            '<a href="/terminalpulse/results/vancouver-airport-passenger-traffic/">Vancouver International passenger traffic history</a> · '
             '<a href="/occurrenceatlas/">Explore transportation safety occurrences</a>',
         ),
     ]

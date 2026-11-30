@@ -4,6 +4,8 @@ import {
   CATEGORIES, EVENTS, AIRCRAFT, ORPHAN_EVENTS, labels, pageSize,
 } from "./search.mjs";
 
+import {airportCode, annualMovements, loadTraffic} from "./traffic.mjs";
+
 const $ = id => document.getElementById(id);
 const whole = new Intl.NumberFormat("en-CA");
 const prettyDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "UTC" });
@@ -237,6 +239,25 @@ function detail(row) {
   status.setAttribute("role", "status");
   const actions = el("div", undefined, "detail-actions");
   const recordYear = /^\d{4}-/.test(row[DATE]) ? row[DATE].slice(0, 4) : "undated";
+  const iata = airportCode(row[AIRFIELD]);
+  if (iata && recordYear !== "undated") {
+    const traffic = el("details");
+    const note = el("p", "Loading the airport’s annual total…");
+    const history = hyperlink("Passenger history for " + iata, "/terminalpulse/?group=Annual+passenger+movements&q=" + iata);
+    traffic.append(el("summary", `Passenger traffic at ${iata} in ${recordYear}`), note, history);
+    content.append(traffic);
+    traffic.addEventListener("toggle", async () => {
+      if (!traffic.open) return;
+      try {
+        const total = annualMovements(await loadTraffic(), iata, recordYear);
+        note.textContent = total === null
+          ? `The annual series has no published value for ${recordYear}.`
+          : `Statistics Canada recorded ${whole.format(total)} passenger boardings and arrivals at this airport in ${recordYear}. This is the airport-wide calendar-year total.`;
+      } catch {
+        note.textContent = "The passenger history could not be loaded.";
+      }
+    });
+  }
   const link = writeLocation({ q: row[ID], year: recordYear }, row[ID]);
   actions.append(
     hyperlink("Official CADORS query ↗", meta.query, "primary"),

@@ -3,7 +3,7 @@
 <!-- coolcode:guide -->
 Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
 
-Terminal Pulse supplies airport passenger context. CADORS reporting coverage and passenger screening use different units.
+Open a report at one of eight matched Canadian airports and expand its passenger traffic entry to see boardings and arrivals for the occurrence year. The tool matches the aerodrome identifier and leaves missing years blank. Halifax Stanfield and Vancouver also have saved summaries.
 <!-- /coolcode:guide -->
 
 An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports.
@@ -31,6 +31,8 @@ Contains information licensed under the [Open Government Licence – Canada](htt
 ## Published occurrence summaries
 
 The Pages build renders [annual Canadian aviation occurrence summaries](https://coolcode.ca/strangeskies/records/) from the latest joined archive. It publishes only series with matching reports and lists their canonical URLs in the project sitemap. Edit the search definitions in `scripts/build_results.py`. The pages explain the scope of each tally and link back to CADORS searches, the exact report numbers and the original Transport Canada data.
+
+The airport panel matches the source aerodrome code against eight explicit ICAO/IATA pairs. Opening the panel loads the Terminal Pulse annual airport series from Statistics Canada table 23-10-0253-01. It never infers an airport by place name, uses monthly screening as a substitute, or treats passenger totals as a safety denominator.
 
 ## Explore other transport modes
 
