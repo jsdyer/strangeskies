@@ -15,6 +15,8 @@ import tempfile
 from time import sleep
 from urllib.request import Request, urlopen
 
+from build_results import build_results
+
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "https://open.canada.ca/data/en/dataset/a348c1d1-2392-4595-b5e2-c6a244a7e87f"
 CANADA_OGL = "https://open.canada.ca/en/open-government-licence-canada"
@@ -257,6 +259,13 @@ def build(output, inputs):
             "narrativeSearch": NARRATIVES, "tables": source,
         }
         (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        if build_results(staging, by_year, manifest):
+            index = staging / "index.html"
+            page = index.read_text(encoding="utf-8").replace(
+                "<!-- cadors-reports -->",
+                '<p><a href="./records/">See annual counts and recent CADORS report numbers</a></p>',
+            )
+            index.write_text(page, encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)
         staging.replace(output)

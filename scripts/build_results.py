@@ -1,0 +1,145 @@
+"""Summarize selected questions from the joined CADORS archive."""
+from html import escape
+from urllib.parse import urlencode
+from xml.etree import ElementTree as ET
+
+BASE = "https://coolcode.ca/strangeskies/records/"
+UNUSUAL = "Weather balloon, meteor, rocket, CIRVIS/UFO"
+LASER = "Laser interference"
+
+
+def has_event(row, event):
+    labels = row[17] + row[18] + row[20]
+    return any(label[0] == event for label in labels) or any(
+        label[0] == event for aircraft in row[19] for label in aircraft[9]
+    )
+
+
+def write_page(directory, path, heading, description, body):
+    target = directory / path
+    target.mkdir(exist_ok=True)
+    root = "../../" if path else "../"
+    canonical = BASE + path
+    (target / "index.html").write_text(f"""<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(heading)} · CoolCode</title>
+  <meta name="description" content="{escape(description)}">
+  <link rel="canonical" href="{canonical}">
+  <link rel="stylesheet" href="{root}style.css">
+</head>
+<body class="occurrence-guide">
+  <header class="mast"><div class="wrap mast-inner"><a class="brand" href="https://coolcode.ca/">CoolCode</a><a class="nav-link" href="{root}">Strange Skies Canada</a></div></header>
+  <main id="main">
+    <div class="hero"><div class="wrap guide-intro"><h1>{escape(heading)}</h1><p class="intro">{escape(description)}</p></div></div>
+    <div class="wrap workspace">{body}</div>
+  </main>
+</body>
+</html>
+""", encoding="utf-8")
+    return canonical
+
+
+def report(data, years, manifest, matches, filters, scope, related):
+    by_year = {year: [row for row in data[year] if matches(row)] for year in years}
+    if not any(by_year.values()):
+        return None
+    latest = years[0]
+    headline_year = next((year for year in years[1:] if by_year[year]), latest)
+    head_count = len(by_year[headline_year])
+    totals = []
+    for year in years:
+        query = urlencode(dict(year=year, **filters))
+        label = f"{year} (latest year in snapshot)" if year == latest else year
+        totals.append(
+            f'<tr><th scope="row">{label}</th><td>{len(by_year[year]):,}</td>'
+            f'<td><a href="../../#{escape(query)}">Search {year} in CADORS explorer</a></td></tr>'
+        )
+    recent = [row for year in years for row in by_year[year]][:8]
+    samples = []
+    for row in recent:
+        number, when, place, _, airfield_name, region, _, kind = row[:8]
+        report_url = urlencode({"q": number, "year": when[:4], "report": number})
+        samples.append(
+            f'<tr><th scope="row"><a href="../../#{escape(report_url)}">{escape(number)}</a></th>'
+            f'<td>{escape(when)}</td><td>{escape(place or airfield_name or region or "Unspecified")}</td><td>{escape(kind or "Unspecified")}</td></tr>'
+        )
+
+    source_date = manifest["sourceUpdated"]
+    edition = f' Transport Canada’s occurrence file was last modified on <time datetime="{escape(source_date)}">{escape(source_date[:10])}</time>.' if source_date else ""
+    search = urlencode(dict(year="", **filters))
+    return f"""
+    <section class="report" aria-labelledby="totals">
+      <h2 id="totals">Reported occurrences by year</h2>
+      <p>The archive contains <strong>{head_count:,} matching {"report" if head_count == 1 else "reports"} in {headline_year}</strong>. {scope}</p>
+      <p>The latest occurrence date anywhere in this snapshot is <time datetime="{escape(manifest["latest"])}">{escape(manifest["latest"])}</time>. The newest year can be incomplete, and later reports and amendments may change the counts.{edition}</p>
+      <div class="report-table" tabindex="0" role="region" aria-labelledby="totals"><table>
+        <thead><tr><th scope="col">Occurrence year</th><th scope="col">Reports</th><th scope="col">Explore</th></tr></thead>
+        <tbody>{"".join(totals)}</tbody>
+      </table></div>
+      <p><a href="../../#{escape(search)}">Run the related search across all years</a> · <a href="../">See more occurrence summaries</a></p>
+    </section>
+    <section class="report" aria-labelledby="samples">
+      <h2 id="samples">Recent matching report numbers</h2>
+      <div class="report-table" tabindex="0" role="region" aria-labelledby="samples"><table>
+        <thead><tr><th scope="col">CADORS number</th><th scope="col">Occurrence date</th><th scope="col">Reported location</th><th scope="col">Report type</th></tr></thead>
+        <tbody>{"".join(samples)}</tbody>
+      </table></div>
+      <p>Look up a report number in <a href="{escape(manifest["query"])}">Transport Canada’s CADORS query</a> for its narrative, where available. The public CSVs supply structured fields and omit the narratives.</p>
+    </section>
+    <section class="report"><h2>Follow the source</h2>
+      <p>Counts use distinct CADORS numbers and describe reporting activity. Comparing safety or risk requires other evidence, including the amount and type of flying. <a href="../../occurrences.html">Find TSB occurrence datasets and investigations</a> for separate official records.</p>
+      <p>{related}</p>
+      <p>Source data from <a href="{escape(manifest["source"])}">Transport Canada’s CADORS archive</a>, under the <a href="{escape(manifest["licence"])}">Open Government Licence – Canada</a>.</p>
+    </section>"""
+
+
+def build_results(output, data, manifest):
+    directory = output / "records"
+    years = sorted((year for year in data if year.isdecimal()), reverse=True)[:8]
+    cases = [
+        (
+            "unusual-observations/", "CADORS balloon, meteor and UFO reports in Canada",
+            "See annual counts and recent records in Transport Canada’s combined balloon, meteor, rocket and CIRVIS/UFO category.",
+            lambda row: row[6] == "Canada" and has_event(row, UNUSUAL),
+            {"event": UNUSUAL},
+            "This count uses the source country field and the single combined category. Use each report’s narrative to see what was described and whether an explanation was recorded. The related explorer search also shows reports outside Canada.",
+            '<a href="/oldnews-oddities/topics/mystery-airship-reports/">Read historical mystery airship coverage</a>',
+        ),
+        (
+            "iqaluit-airport/", "Iqaluit Airport CADORS reports by year",
+            "Find Transport Canada aviation reports listing Iqaluit Airport (CYFB), with annual counts and recent CADORS identifiers.",
+            lambda row: row[3] == "CYFB",
+            {"q": "CYFB"},
+            "The table uses the exact aerodrome code CYFB. The broader explorer search can also find that code in other location fields.",
+            '<a href="/occurrenceatlas/">Compare Canadian transport occurrence datasets</a>',
+        ),
+        (
+            "vancouver-airport-laser-reports/", "Vancouver Airport laser interference reports",
+            "Read annual CADORS counts and report numbers for laser interference reports listing Vancouver International Airport (CYVR).",
+            lambda row: row[3] == "CYVR" and has_event(row, LASER),
+            {"q": "CYVR", "event": LASER},
+            "The tally requires both the CYVR aerodrome code and the Laser interference event label. Reports under a wider airspace label without CYVR in the aerodrome field fall outside this tally.",
+            '<a href="/occurrenceatlas/">Explore transportation safety occurrences</a>',
+        ),
+    ]
+    pages = []
+    for path, heading, description, predicate, filters, scope, related in cases:
+        content = report(data, years, manifest, predicate, filters, scope, related)
+        if content is not None:
+            pages.append((path, heading, description, content))
+    if not pages:
+        return False
+    directory.mkdir()
+    description = "Explore dated summaries of Transport Canada’s published civil aviation occurrence reports."
+    links = "".join(f'<li><a href="{path}">{escape(heading)}</a><p>{escape(brief)}</p></li>' for path, heading, brief, _ in pages)
+    urls = [write_page(directory, "", "Canadian aviation occurrence summaries", description,
+                       f'<section class="report"><h2>Choose a report series</h2><ul>{links}</ul><p><a href="../">Search the CADORS archive</a> · <a href="../occurrences.html">Find TSB data by mode</a></p></section>')]
+    urls.extend(write_page(directory, *page) for page in pages)
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for url in urls:
+        ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+    ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    return True

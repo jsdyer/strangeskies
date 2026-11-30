@@ -108,3 +108,6 @@ dialog::backdrop { background: #132018bb; }
 .guide-modes .report-meta {margin-bottom:.65rem}
 .occurrence-guide .workspace>section>p,.guide-notes {max-width:76ch}
 .guide-notes {margin-top:1.8rem}
+.report-table { overflow: auto; margin-block: .9rem; }
+.report-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.report-table :is(th, td) { padding: .5rem .65rem; border-bottom: 1px solid currentColor; }

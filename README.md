@@ -26,6 +26,10 @@ The builder joins exact CADORS numbers and associates aircraft events using the 
 
 Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
+## Published occurrence summaries
+
+The Pages build renders [annual Canadian aviation occurrence summaries](https://coolcode.ca/strangeskies/records/) from the latest joined archive. It publishes only series with matching reports and lists their canonical URLs in the project sitemap. Edit the search definitions in `scripts/build_results.py`. The pages explain the scope of each tally and link back to CADORS searches, the exact report numbers and the original Transport Canada data.
+
 ## Explore other transport modes
 
 [Find Canadian transport occurrence records](https://coolcode.ca/strangeskies/occurrences.html) points directly to the TSB’s four Open Government catalogue records, their occurrence CSVs and English field dictionaries. It includes a rail investigation example. The daily CoolCode build collects CADORS aviation files only. The TSB publishes its own monthly datasets. Update the guide by checking the resource URLs and coverage in each federal catalogue entry, updating the review date in `web/occurrences.html`, exercising the guide links and pushing the change to main.
