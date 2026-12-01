@@ -7,12 +7,14 @@ from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 import gzip
 import json
+import re
 from pathlib import Path
 import shutil
 import sqlite3
 import sys
 import tempfile
 from time import sleep
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 from build_results import build_results
@@ -206,7 +208,45 @@ def gather(conn):
     return by_year, sorted(kinds - {""}), sorted(regions), sorted(event_labels)
 
 
-def build(output, inputs):
+PUBLISHED_DATA = "https://jsdyer.github.io/strangeskies/data/"
+
+
+def retain_newer_archive(data, by_year, manifest, previous):
+    """Keep one complete edition when an upstream export temporarily loses months."""
+    def read_file(name):
+        if isinstance(previous, Path):
+            return (previous / name).read_bytes()
+        with urlopen(urljoin(PUBLISHED_DATA, name), timeout=90) as response:
+            return response.read()
+
+    retained = json.loads(read_file("manifest.json"))
+    if retained["version"] != 1 or retained["source"] != DATASET:
+        raise ValueError("Unrecognized previously published CADORS manifest")
+    if date.fromisoformat(retained["latest"]) <= date.fromisoformat(manifest["latest"]):
+        return by_year, manifest
+    if retained["sourceUpdated"] and manifest["sourceUpdated"]:
+        print(f"Source file dates: previous {retained['sourceUpdated']}, candidate {manifest['sourceUpdated']}")
+    print(f"Retaining CADORS coverage through {retained['latest']}; candidate ends {manifest['latest']}.")
+    by_year.clear()
+    for file in data.glob("records-*.json.gz"):
+        file.unlink()
+    for part in retained["shards"]:
+        year = part["year"]
+        name = part["file"]
+        if not re.fullmatch(r"\d{4}|undated", year) or name != f"records-{year}.json.gz" or year in by_year:
+            raise ValueError("Invalid retained CADORS shard")
+        payload = read_file(name)
+        rows = json.loads(gzip.decompress(payload))
+        if len(payload) != part["bytes"] or len(rows) != part["count"]:
+            raise ValueError(f"Incomplete retained shard: {name}")
+        (data / name).write_bytes(payload)
+        by_year[year] = rows
+    if sum(map(len, by_year.values())) != retained["total"]:
+        raise ValueError("Incomplete retained CADORS archive")
+    return by_year, retained
+
+
+def build(output, inputs, previous=None):
     output = output.resolve()
     if output in ROOT.parents or output == ROOT or output.is_relative_to(ROOT / "web"):
         raise ValueError("Use a dedicated output directory outside the application source")
@@ -258,9 +298,11 @@ def build(output, inputs):
             "source": DATASET, "licence": CANADA_OGL, "query": QUERY,
             "narrativeSearch": NARRATIVES, "tables": source,
         }
+        if previous:
+            by_year, manifest = retain_newer_archive(data, by_year, manifest, previous)
         (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         index = staging / "index.html"
-        coverage = f"Latest recorded occurrence: {latest}" if latest else "Occurrence date unavailable"
+        coverage = f"Latest recorded occurrence: {manifest['latest']}" if manifest["latest"] else "Occurrence date unavailable"
         page = index.read_text(encoding="utf-8").replace(
             "{{ARCHIVE_COUNT}}", f"{manifest['total']:,} reports"
         ).replace("{{COVERAGE}}", coverage)
@@ -273,6 +315,7 @@ def build(output, inputs):
         if output.exists():
             shutil.rmtree(output)
         staging.replace(output)
+    shards = manifest["shards"]
     print(f"{manifest['total']:,} occurrences · {len(shards)} date shards · {sum(x['bytes'] for x in shards) / 2**20:.1f} MiB compressed")
 
 
@@ -280,9 +323,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, help="Directory of five official CSVs, using names without the CADORS_ prefix")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    previous = parser.add_mutually_exclusive_group()
+    previous.add_argument("--compare-published", action="store_true", help="Retain the published edition if upstream coverage moves backward")
+    previous.add_argument("--previous-data", type=Path, help="Compare against the data directory from a previous Pages artifact")
     args = parser.parse_args()
     try:
-        build(args.output, args.inputs)
+        build(args.output, args.inputs, args.previous_data or args.compare_published)
     except (OSError, ValueError, sqlite3.Error, csv.Error) as error:
         parser.exit(1, f"Build failed: {error}\n")
 

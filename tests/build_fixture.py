@@ -12,3 +12,14 @@ with tempfile.TemporaryDirectory() as temp:
    row.update({k:v for k,v in {'occurrencedate':'2026-01-01','occurrencelocation':'Test airport','aerodromeid':'CYHZ','subdivision_enm':'British Columbia','country_enm':'Canada','occurrencetypedescriptione':'Incident','aircraftnumber':'1','event_name_enm':'Bird strike'}.items() if k in fields})
    out.writerow(row)
  build(ROOT/'dist',folder)
+ # Exercise a publication regression using a complete, locally retained fixture.
+ import json,shutil
+ retained=folder/'previous';shutil.copytree(ROOT/'dist/data',retained)
+ source=folder/'Occurrence_Information.csv'
+ source.write_text(source.read_text().replace('2026-01-01','2025-10-01'))
+ build(ROOT/'dist',folder,retained)
+ restored=json.loads((ROOT/'dist/data/manifest.json').read_text())
+ assert restored['latest']=='2026-01-01' and restored['shards'][0]['year']=='2026'
+ assert (ROOT/'dist/data/records-2026.json.gz').read_bytes()==(retained/'records-2026.json.gz').read_bytes()
+ assert not (ROOT/'dist/data/records-2025.json.gz').exists()
+ assert 'Latest recorded occurrence: 2026-01-01' in (ROOT/'dist/index.html').read_text()

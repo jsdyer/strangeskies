@@ -49,7 +49,7 @@ python3 -m http.server 8080 --directory dist
 
 For an offline rebuild, put the official files in a directory under their names with the `CADORS_` prefix removed, and pass `--inputs /path/to/downloads`. HTTP source modification dates are unavailable in this mode. To place the build elsewhere, pass `--output /path/to/output`.
 
-The GitHub Actions workflow builds and publishes the static `dist/` folder to GitHub Pages, with daily refreshes and a manual run option in **Actions**. An incomplete download or incompatible source schema fails the build before publication. Only the browser-ready output is deployed. A browser worker searches gzip files split by occurrence year, and retains a small cache of requested years. The site needs a current browser and no installation or runtime backend.
+The GitHub Actions workflow builds and publishes the static `dist/` folder to GitHub Pages, with daily refreshes and a manual run option in **Actions**. The release build compares the newest occurrence date with the deployed edition. When an upstream export drops months of coverage, it rebuilds the interface and summaries from the whole previous edition, preserving its original source date. To recover an earlier published edition, run the workflow manually with the successful Pages run ID while its artifact is retained. An incomplete download or incompatible source schema fails the build before publication. Only the browser-ready output is deployed. A browser worker searches gzip files split by occurrence year, and retains a small cache of requested years. The site needs a current browser and no installation or runtime backend.
 
 ## Regression checks
 
