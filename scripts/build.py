@@ -259,13 +259,17 @@ def build(output, inputs):
             "narrativeSearch": NARRATIVES, "tables": source,
         }
         (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        index = staging / "index.html"
+        coverage = f"Latest recorded occurrence: {latest}" if latest else "Occurrence date unavailable"
+        page = index.read_text(encoding="utf-8").replace(
+            "{{ARCHIVE_COUNT}}", f"{manifest['total']:,} reports"
+        ).replace("{{COVERAGE}}", coverage)
         if build_results(staging, by_year, manifest):
-            index = staging / "index.html"
-            page = index.read_text(encoding="utf-8").replace(
+            page = page.replace(
                 "<!-- cadors-reports -->",
                 '<p><a href="./records/">See annual counts and recent CADORS report numbers</a></p>',
             )
-            index.write_text(page, encoding="utf-8")
+        index.write_text(page, encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)
         staging.replace(output)

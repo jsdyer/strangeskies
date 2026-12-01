@@ -111,3 +111,6 @@ dialog::backdrop { background: #132018bb; }
 .report-table { overflow: auto; margin-block: .9rem; }
 .report-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .report-table :is(th, td) { padding: .5rem .65rem; border-bottom: 1px solid currentColor; }
+
+.search-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.15rem; }
+.search-choices a:not(.primary) { color: #e7f2de; text-underline-offset: .2em; }

@@ -6,7 +6,7 @@ Search a CADORS number or select a year and event category, then copy the report
 Open a report at one of eight matched Canadian airports and expand its passenger traffic entry to see boardings and arrivals for the occurrence year. The tool matches the aerodrome identifier and leaves missing years blank. Halifax Stanfield and Vancouver also have saved summaries.
 <!-- /coolcode:guide -->
 
-An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports.
+An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports. The landing page shows the snapshot total and latest occurrence date before the search index loads. The official CADORS query is beside the archive search for visitors looking for a narrative.
 
 - Search by CADORS number, date, airfield, location, event, aircraft or operator. The search checks English and French fields where the source supplies both.
 - Filter by report type, year, province/territory/country, and occurrence or aircraft event. The initial view loads the latest year. Choose **All years** or a suggested search to explore the full history.

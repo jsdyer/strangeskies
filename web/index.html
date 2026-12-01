@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Explore Transport Canada CADORS aviation occurrence records by event, year, location, and aircraft.">
-  <title>Canadian Aviation Occurrence and CADORS Search · CoolCode</title>
+  <meta name="description" content="Search Transport Canada’s CADORS occurrence records by report number, airport, aircraft or event. Find the official query for narratives and browse dated report summaries.">
+  <title>CADORS Search | Canadian Aviation Occurrence Reports · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -24,13 +24,13 @@
     <div class="wrap hero-grid">
       <div class="hero-content">
         <p class="eyebrow">Strange Skies Canada</p>
-        <h1>Search Canadian aviation occurrence reports</h1>
-        <p class="intro">Find unusual observations, emergencies, and everyday incidents reported to Transport Canada. Follow a report number to the original system for its narrative.</p>
-        <a class="primary" href="#explore">Search the archive ↓</a>
+        <h1>Search CADORS aviation reports</h1>
+        <p class="intro">Use a report number, airport code or event to search Transport Canada’s Civil Aviation Daily Occurrence Reporting System. The records are preliminary and can be updated.</p>
+        <div class="search-choices"><a class="primary" href="#explore">Search occurrence records ↓</a><a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/q.aspx?lang=eng">Official CADORS query for narratives ↗</a></div>
       </div>
       <aside class="source-panel" aria-label="Archive coverage">
         <div class="scope" aria-hidden="true"><span></span><i></i><b></b></div>
-        <div><p class="eyebrow">CADORS ARCHIVE</p><strong id="archive-count">—</strong><p id="coverage">Checking snapshot</p></div>
+        <div><p class="eyebrow">CADORS ARCHIVE</p><strong id="archive-count">{{ARCHIVE_COUNT}}</strong><p id="coverage">{{COVERAGE}}</p></div>
       </aside>
     </div>
   </section>
@@ -40,7 +40,7 @@
       <form id="search-form" role="search">
         <label for="query">Location, airfield, aircraft, event or CADORS number</label>
         <div class="input-row"><input type="search" id="query" name="q" maxlength="160" placeholder="Try Iqaluit, CYFB, laser, or 2004C2314" autocomplete="off"><button id="reset" class="light-button" type="button">Clear filters</button></div>
-        <p class="hint" id="search-help">Search covers published fields. Use quotes for a phrase. Try all years for historic records.</p>
+        <p class="hint" id="search-help">The first search covers the latest year. Choose All years for an older report. Text searches cover the published fields. Use Transport Canada’s narrative search for words from a written account.</p>
         <div class="filters">
           <label for="year">Occurrence year<select id="year" disabled><option value="">All years</option></select></label>
           <label for="region">Province, territory or country<select id="region" disabled><option value="">All recorded locations</option></select></label>
