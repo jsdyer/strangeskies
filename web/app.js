@@ -73,11 +73,12 @@ function state() {
   return Object.fromEntries([["q", query.value.trim()], ...inputs.map(id => [id, $(id).value])]);
 }
 
-function writeLocation(filters, record) {
+function writeLocation(filters, record, resultPage = 1) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value || key === "year") params.set(key, value);
   }
+  if (resultPage > 1) params.set("page", String(resultPage));
   if (record) params.set("report", record);
   const target = new URL(location.href);
   target.hash = params.toString();
@@ -88,7 +89,7 @@ function schedule({ resetPage = true } = {}) {
   if (!meta) return;
   if (resetPage) page = 1;
   const filters = state();
-  history.replaceState(null, "", writeLocation(filters, linked));
+  history.replaceState(null, "", writeLocation(filters, linked, page));
   $("search-link").hidden = true;
   $("pagination").hidden = true;
   $("status").textContent = "Searching the archive…";
@@ -131,7 +132,9 @@ function readLocation(initialQuery = "") {
     $(id).value = value;
     if ($(id).selectedIndex === -1) $(id).value = "";
   }
-  schedule();
+  const requested = Number(params.get("page"));
+  page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
+  schedule({ resetPage: false });
 }
 
 function clear() {
@@ -164,14 +167,20 @@ function recordCard(row) {
 }
 
 function showResults({ count, results }) {
+  // The archive can change after a result link is shared.
+  const pages = Math.max(1, Math.ceil(count / pageSize));
+  if (page > pages) {
+    page = pages;
+    schedule({ resetPage: false });
+    return;
+  }
   lastCount = count;
-  $("search-link").href = writeLocation(state());
+  $("search-link").href = writeLocation(state(), null, page);
   $("search-link").hidden = !count;
   const list = $("results");
   list.removeAttribute("aria-busy");
   const scope = $("year").value === "undated" ? "undated records" : $("year").value || "all years";
   $("status").textContent = `${whole.format(count)} ${count === 1 ? "report" : "reports"} · ${scope}`;
-  const pages = Math.max(1, Math.ceil(count / pageSize));
   $("pagination").hidden = pages < 2;
   $("previous").disabled = page === 1;
   $("next").disabled = page >= pages;
@@ -294,6 +303,18 @@ for (const chip of document.querySelectorAll("[data-discover]")) {
     query.value = chip.dataset.mode === "event" ? "" : chip.dataset.discover;
     if (chip.dataset.mode === "event") $("event").value = chip.dataset.discover;
     schedule();
+  });
+}
+// Section anchors and the archive search share the URL fragment. Keep a
+// visitor's active filters and result page when moving within the document.
+for (const anchor of document.querySelectorAll('a[href="#explore"], a[href="#sources"]')) {
+  anchor.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const target = $(anchor.hash.slice(1));
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
   });
 }
 window.addEventListener("hashchange", () => { if (meta) readLocation(); });

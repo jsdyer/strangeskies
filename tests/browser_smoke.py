@@ -29,6 +29,20 @@ def main():
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#results article')).to_have_count(1)
+                page.select_option('#year','2023')
+                expect(page.locator('#next')).to_be_visible()
+                page.click('#next')
+                expect(page.locator('#page-number')).to_have_text('Page 2 of 2')
+                link=page.locator('#search-link').evaluate('a => a.href')
+                assert 'page=2' in link
+                page.click('a[href="#sources"]')
+                page.click('a.primary[href="#explore"]')
+                assert page.url==link
+                page.reload()
+                expect(page.locator('#page-number')).to_have_text('Page 2 of 2')
+                expect(page.locator('#results article')).to_have_count(1)
+                page.goto(link.replace('page=2','page=999'))
+                expect(page.locator('#search-link')).to_have_attribute('href',link)
                 page.locator('#query').fill('No matching fixture')
                 expect(page.locator('#results article')).to_have_count(0)
                 page.locator('#query').fill('2025 t-0002')

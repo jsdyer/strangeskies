@@ -8,7 +8,7 @@ Open a report at one of eight matched Canadian airports and expand its passenger
 
 An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports. The landing page shows the snapshot total and latest occurrence date before the search index loads. The official CADORS query is beside the archive search for visitors looking for a narrative.
 
-- Enter a complete CADORS number such as `2005O0014` to select the occurrence year automatically. The snapshot records exceptions where the number and occurrence years differ. Spaces and hyphens are optional. Other filters remain active. Use **Link to these search filters** to share the search or **Copy report link** for an individual occurrence.
+- Enter a complete CADORS number such as `2005O0014` to select the occurrence year automatically. The snapshot records exceptions where the number and occurrence years differ. Spaces and hyphens are optional. Other filters remain active. Use **Link to these search filters** to share the filters and current result page or **Copy report link** for an individual occurrence.
 - Search by CADORS number, date, airfield, location, event, aircraft or operator. The search checks English and French fields where the source supplies both.
 - Filter by report type, year, province/territory/country, and occurrence or aircraft event. The initial view loads the latest year. Choose **All years** or a suggested search to explore the full history.
 - Open a result for reported aircraft, categories, events, and casualty counts where supplied. Copy its number to look it up in Transport Canada's CADORS form, or copy an explorer deep link.

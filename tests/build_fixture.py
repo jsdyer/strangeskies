@@ -12,6 +12,8 @@ with tempfile.TemporaryDirectory() as temp:
    row.update({k:v for k,v in {'occurrencedate':'2026-01-01','occurrencelocation':'Test airport','aerodromeid':'CYHZ','subdivision_enm':'British Columbia','country_enm':'Canada','occurrencetypedescriptione':'Incident','aircraftnumber':'1','event_name_enm':'Bird strike'}.items() if k in fields})
    out.writerow(row)
    if name == 'Occurrence_Information':
+    for i in range(1,26):
+     out.writerow(dict(row,cadorsnumber=f'2023T{i:04}',occurrencedate='2023-01-01'))
     out.writerow(dict(row,cadorsnumber='2025T0002',occurrencedate='2024-12-31'))
  build(ROOT/'dist',folder)
  # Exercise a publication regression using a complete, locally retained fixture.
