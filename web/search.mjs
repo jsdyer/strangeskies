@@ -26,12 +26,27 @@ function textOf(row) {
   ].join(" "));
 }
 
+export function reportNumber(query) {
+  const code = query.toUpperCase().replace(/[\s-]+/g, "");
+  return /^\d{4}[A-Z]\d{4}$/.test(code) ? code : null;
+}
+
+export function reportYear(query, manifest) {
+  const number = reportNumber(query);
+  if (!number) return null;
+  if (!manifest.reportYears) return ""; // Older snapshots need an all-years search.
+  const year = manifest.reportYears[number] ?? number.slice(0, 4);
+  return manifest.shards.some(part => part.year === year) ? year : null;
+}
+
 export function matcher(filters) {
+  const number = reportNumber(filters.q);
   const parts = terms(filters.q);
   return row => {
     if (filters.region && row[REGION] !== filters.region) return false;
     if (filters.kind && row[TYPE] !== filters.kind) return false;
     if (filters.event && !labels(row).some(label => label[0] === filters.event)) return false;
+    if (number) return row[ID].toUpperCase() === number;
     if (!parts.length) return true;
     const index = textOf(row);
     return parts.every(term => index.includes(term));

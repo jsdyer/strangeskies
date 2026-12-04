@@ -300,6 +300,12 @@ def build(output, inputs, previous=None):
         }
         if previous:
             by_year, manifest = retain_newer_archive(data, by_year, manifest, previous)
+        # Reports are grouped by occurrence year, which can predate their identifier.
+        # Derive exceptions after retention so they describe the actual published rows.
+        manifest["reportYears"] = {
+            row[0].upper(): year for year, rows in by_year.items() for row in rows
+            if row[0][:4] != year
+        }
         (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         index = staging / "index.html"
         coverage = f"Latest recorded occurrence: {manifest['latest']}" if manifest["latest"] else "Occurrence date unavailable"

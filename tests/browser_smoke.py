@@ -31,7 +31,14 @@ def main():
                 expect(page.locator('#results article')).to_have_count(1)
                 page.locator('#query').fill('No matching fixture')
                 expect(page.locator('#results article')).to_have_count(0)
+                page.locator('#query').fill('2025 t-0002')
+                expect(page.locator('#year')).to_have_value('2024')
+                expect(page.locator('#results')).to_contain_text('2025T0002')
+                page.goto(page.locator('#search-link').evaluate('a => a.href'))
+                page.reload()
+                expect(page.locator('#results')).to_contain_text('2025T0002')
                 page.locator('#query').fill('2026T0001')
+                expect(page.locator('#results')).to_contain_text('2026T0001')
                 expect(page.locator('#results article')).to_have_count(1)
                 page.route('**/terminalpulse/airport-years.json', lambda route: route.fulfill(json={
                     'schema_version': 1, 'measure': 'Annual passenger movements',

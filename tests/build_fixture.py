@@ -11,6 +11,8 @@ with tempfile.TemporaryDirectory() as temp:
    row={k:'' for k in fields};row['cadorsnumber']='2026T0001'
    row.update({k:v for k,v in {'occurrencedate':'2026-01-01','occurrencelocation':'Test airport','aerodromeid':'CYHZ','subdivision_enm':'British Columbia','country_enm':'Canada','occurrencetypedescriptione':'Incident','aircraftnumber':'1','event_name_enm':'Bird strike'}.items() if k in fields})
    out.writerow(row)
+   if name == 'Occurrence_Information':
+    out.writerow(dict(row,cadorsnumber='2025T0002',occurrencedate='2024-12-31'))
  build(ROOT/'dist',folder)
  # Exercise a publication regression using a complete, locally retained fixture.
  import json,shutil
@@ -19,6 +21,7 @@ with tempfile.TemporaryDirectory() as temp:
  source.write_text(source.read_text().replace('2026-01-01','2025-10-01'))
  build(ROOT/'dist',folder,retained)
  restored=json.loads((ROOT/'dist/data/manifest.json').read_text())
+ assert restored['reportYears']=={'2025T0002':'2024'}
  assert restored['latest']=='2026-01-01' and restored['shards'][0]['year']=='2026'
  assert (ROOT/'dist/data/records-2026.json.gz').read_bytes()==(retained/'records-2026.json.gz').read_bytes()
  assert not (ROOT/'dist/data/records-2025.json.gz').exists()

@@ -1,7 +1,7 @@
 import {
   ID, DATE, PLACE, AIRFIELD, AIRFIELD_NAME, REGION, COUNTRY, TYPE, TIME, DAYLIGHT,
   DEATHS, INJURIES, TSB, TC_REGION, FR_TYPE, FR_REGION, FR_COUNTRY,
-  CATEGORIES, EVENTS, AIRCRAFT, ORPHAN_EVENTS, labels, pageSize,
+  CATEGORIES, EVENTS, AIRCRAFT, ORPHAN_EVENTS, labels, pageSize, reportYear,
 } from "./search.mjs";
 
 import {airportCode, annualMovements, loadTraffic} from "./traffic.mjs";
@@ -89,6 +89,7 @@ function schedule({ resetPage = true } = {}) {
   if (resetPage) page = 1;
   const filters = state();
   history.replaceState(null, "", writeLocation(filters, linked));
+  $("search-link").hidden = true;
   $("pagination").hidden = true;
   $("status").textContent = "Searching the archive…";
   $("results").setAttribute("aria-busy", "true");
@@ -126,7 +127,7 @@ function readLocation(initialQuery = "") {
   query.value = (params.get("q") ?? initialQuery).slice(0, 160);
   linked = params.get("report")?.slice(0, 40) ?? null;
   for (const id of inputs) {
-    const value = params.get(id) ?? (id === "year" ? latestYear : "");
+    const value = params.get(id) ?? (id === "year" ? (reportYear(query.value, meta) ?? latestYear) : "");
     $(id).value = value;
     if ($(id).selectedIndex === -1) $(id).value = "";
   }
@@ -164,6 +165,8 @@ function recordCard(row) {
 
 function showResults({ count, results }) {
   lastCount = count;
+  $("search-link").href = writeLocation(state());
+  $("search-link").hidden = !count;
   const list = $("results");
   list.removeAttribute("aria-busy");
   const scope = $("year").value === "undated" ? "undated records" : $("year").value || "all years";
@@ -269,7 +272,12 @@ function detail(row) {
 }
 
 $("search-form").addEventListener("submit", event => { event.preventDefault(); linked = null; schedule(); });
-query.addEventListener("input", () => { linked = null; schedule(); });
+query.addEventListener("input", () => {
+  linked = null;
+  const year = meta && reportYear(query.value, meta);
+  if (year != null) $("year").value = year;
+  schedule();
+});
 for (const id of inputs) $(id).addEventListener("change", () => { linked = null; schedule(); });
 $("reset").addEventListener("click", clear);
 $("previous").addEventListener("click", () => {
