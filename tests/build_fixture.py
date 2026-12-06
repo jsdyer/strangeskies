@@ -3,6 +3,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from build import build,SCHEMA
+from build_results import highlights
+
+# A report with the same event in two fields counts once. Skip the partial year.
+report = [[] for _ in range(21)]
+report[17] = report[18] = [["Bird strike"]]
+picks = highlights({"2024": [report], "2026": [report, report]}, "2026-01-01")
+assert '#year=2024&amp;event=Bird+strike' in picks and '1 report.' in picks
+assert not highlights({"2026": [report]}, "2026-01-01")
 with tempfile.TemporaryDirectory() as temp:
  folder=Path(temp)
  for name,fields in SCHEMA.items():

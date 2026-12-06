@@ -17,7 +17,7 @@ from time import sleep
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
-from build_results import build_results
+from build_results import build_results, highlights
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "https://open.canada.ca/data/en/dataset/a348c1d1-2392-4595-b5e2-c6a244a7e87f"
@@ -312,6 +312,10 @@ def build(output, inputs, previous=None):
         page = index.read_text(encoding="utf-8").replace(
             "{{ARCHIVE_COUNT}}", f"{manifest['total']:,} reports"
         ).replace("{{COVERAGE}}", coverage)
+        picks = highlights(by_year, manifest["latest"])
+        page = page.replace("<!-- highlights -->", picks).replace(
+            "<!-- highlight-link -->", '<a href="#highlights">Explore the year in reports ↓</a> · ' if picks else ""
+        )
         if build_results(staging, by_year, manifest):
             page = page.replace(
                 "<!-- cadors-reports -->",

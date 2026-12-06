@@ -16,6 +16,33 @@ def has_event(row, event):
     )
 
 
+def highlights(data, latest):
+    # Exclude the newest occurrence year, which is generally still in progress.
+    years = [y for y in data if y.isdecimal() and y < latest[:4] and data[y]]
+    if not years:
+        return ""
+    year = max(years)
+    cards = []
+    for event, title, note in (
+        ("Incursion - runway - animal", "Animals on runways", "An incursion can occur without a collision."),
+        (UNUSUAL, "What was in the sky?", "The same label covers balloons, meteors, rockets and CIRVIS/UFO reports."),
+        ("Bird strike", "Bird strikes", "A report can qualify even when nobody saw the impact."),
+        ("Weather - lightning", "Lightning", "The weather label alone does not tell us whether an aircraft was damaged."),
+    ):
+        count = sum(has_event(row, event) for row in data[year])
+        if not count:
+            continue
+        query = escape(urlencode(dict(year=year, event=event)))
+        noun = "report" if count == 1 else "reports"
+        cards.append(f'<a href="#{query}"><strong>{title} →</strong>{count:,} {noun}. {note}</a>')
+    if not cards:
+        return ""
+    return (f'<section class="highlights" id="highlights"><h2>What turned up in {year}?</h2>'
+            '<p>Open the matching CADORS reports. Each count includes all locations and counts a report once '
+            'per label. Labels can overlap and preliminary reports can change.</p>'
+            f'<div class="highlight-grid">{"".join(cards)}</div></section>')
+
+
 def write_page(directory, path, heading, description, body):
     target = directory / path
     target.mkdir(exist_ok=True)

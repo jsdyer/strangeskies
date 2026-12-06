@@ -343,7 +343,7 @@ for (const chip of document.querySelectorAll("[data-discover]")) {
 }
 // Section anchors and the archive search share the URL fragment. Keep a
 // visitor's active filters and result page when moving within the document.
-for (const anchor of document.querySelectorAll('a[href="#explore"], a[href="#sources"]')) {
+for (const anchor of document.querySelectorAll('a[href="#explore"], a[href="#sources"], a[href="#highlights"]')) {
   anchor.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -351,6 +351,13 @@ for (const anchor of document.querySelectorAll('a[href="#explore"], a[href="#sou
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
     target.scrollIntoView();
+  });
+}
+for (const anchor of document.querySelectorAll(".highlights a")) {
+  anchor.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    $("results-heading").focus();
+    $("results-heading").scrollIntoView();
   });
 }
 window.addEventListener("hashchange", () => { if (meta) readLocation(); });
