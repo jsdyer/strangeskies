@@ -108,7 +108,7 @@ function configure(manifest) {
     const group = { region: "regions", kind: "kinds", event: "events" }[key];
     for (const value of meta[group]) option($(key), value);
   }
-  for (const id of inputs) $(id).disabled = false;
+  for (const id of [...inputs, "reset"]) $(id).disabled = false;
   $("archive-count").textContent = `${whole.format(meta.total)} reports`;
   $("coverage").textContent = meta.latest ? `Latest recorded occurrence: ${date(meta.latest)}` : "Occurrence date unavailable";
   const details = $("source-status");
@@ -119,6 +119,7 @@ function configure(manifest) {
     details.after(el("p", "This download may be stale. Compare it with the official query for recent records.", "hint"));
   }
   for (const chip of document.querySelectorAll("[data-discover]")) {
+    chip.disabled = false;
     if (chip.dataset.mode === "event" && !meta.events.includes(chip.dataset.discover)) chip.hidden = true;
   }
   readLocation(query.value);

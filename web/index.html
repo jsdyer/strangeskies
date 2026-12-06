@@ -43,7 +43,7 @@
       <h2 id="search-heading">Search occurrence records</h2>
       <form id="search-form" role="search">
         <label for="query">Location, airfield, aircraft, event or CADORS number</label>
-        <div class="input-row"><input type="search" id="query" name="q" maxlength="160" placeholder="Try Iqaluit, CYFB, laser, or 2004C2314" autocomplete="off"><button id="reset" class="light-button" type="button">Clear filters</button></div>
+        <div class="input-row"><input type="search" id="query" name="q" maxlength="160" placeholder="Try Iqaluit, CYFB, laser, or 2004C2314" autocomplete="off"><button id="reset" disabled class="light-button" type="button">Clear filters</button></div>
         <p class="hint" id="search-help">Start in the latest year or choose All years to compare matching report counts by year. Typing a full CADORS number selects its occurrence year. Other filters still apply. Text searches cover the published fields. Use <a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/ws.aspx?lang=eng">Transport Canada’s narrative word search</a> for words from a written account.</p>
         <div class="filters">
           <label for="year">Occurrence year<select id="year" disabled><option value="">All years</option></select></label>
@@ -54,11 +54,11 @@
       </form>
       <div class="discover" aria-label="Suggested searches">
         <span>Explore</span>
-        <button type="button" data-discover="Weather balloon, meteor, rocket, CIRVIS/UFO" data-mode="event">Unusual observations</button>
-        <button type="button" data-discover="Declared emergency/priority" data-mode="event">Declared emergencies</button>
-        <button type="button" data-discover="Laser interference" data-mode="event">Laser interference</button>
-        <button type="button" data-discover="Iqaluit">Iqaluit</button>
-        <button type="button" data-discover="Resolute">Resolute Bay</button>
+        <button type="button" disabled data-discover="Weather balloon, meteor, rocket, CIRVIS/UFO" data-mode="event">Unusual observations</button>
+        <button type="button" disabled data-discover="Declared emergency/priority" data-mode="event">Declared emergencies</button>
+        <button type="button" disabled data-discover="Laser interference" data-mode="event">Laser interference</button>
+        <button type="button" disabled data-discover="Iqaluit">Iqaluit</button>
+        <button type="button" disabled data-discover="Resolute">Resolute Bay</button>
       </div>
     </div>
     <div class="results-layout">

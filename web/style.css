@@ -121,3 +121,5 @@ dialog::backdrop { background: #132018bb; }
 .year-bar:hover,.year-bar:focus-visible{background:#e2efd6}
 .year-bar span:nth-child(2){height:.8rem;background:linear-gradient(to right,#345844 var(--portion),#dce2d2 var(--portion))}
 .year-bar span:last-child{text-align:right}
+
+.discover button:disabled, #reset:disabled { opacity: .6; cursor: wait; }
