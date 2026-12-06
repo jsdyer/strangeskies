@@ -114,3 +114,10 @@ dialog::backdrop { background: #132018bb; }
 
 .search-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.15rem; }
 .search-choices a:not(.primary) { color: #e7f2de; text-underline-offset: .2em; }
+#year-view{margin:1rem 0}
+#year-view details{padding:1rem;border:1px solid var(--line);background:var(--surface)}
+#year-view summary{cursor:pointer;font-weight:700}
+.year-bar{display:grid;grid-template-columns:5rem 1fr 4.4rem;align-items:center;text-align:left;gap:.35rem;min-height:44px;width:100%;padding:.35rem;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);font:1rem var(--mono)}
+.year-bar:hover,.year-bar:focus-visible{background:#e2efd6}
+.year-bar span:nth-child(2){height:.8rem;background:linear-gradient(to right,#345844 var(--portion),#dce2d2 var(--portion))}
+.year-bar span:last-child{text-align:right}

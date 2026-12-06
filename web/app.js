@@ -92,6 +92,7 @@ function schedule({ resetPage = true } = {}) {
   history.replaceState(null, "", writeLocation(filters, linked, page));
   $("search-link").hidden = true;
   $("pagination").hidden = true;
+  $("year-view").hidden = true;
   $("status").textContent = "Searching the archive…";
   $("results").setAttribute("aria-busy", "true");
   clearTimeout(timer);
@@ -166,7 +167,40 @@ function recordCard(row) {
   return article;
 }
 
-function showResults({ count, results }) {
+function yearView(years, count) {
+  const host = $("year-view");
+  host.replaceChildren();
+  host.hidden = !count || !years;
+  if (host.hidden) return;
+  if ($("year").value) {
+    host.append(button("Compare these filters across all years", () => {
+      $("year").value = "";
+      schedule();
+    }));
+    return;
+  }
+  const chart = el("details");
+  chart.append(el("summary", "Matching reports by occurrence year"),
+    el("p", "Choose a year to read its reports. Only years with matches appear. Coverage and reporting can change, and the latest year can be incomplete."));
+  const max = Math.max(...Object.values(years));
+  for (const part of meta.shards) {
+    const n = years[part.year];
+    if (!n) continue;
+    const choice = button("", () => {
+      $("year").value = part.year;
+      schedule();
+      $("results-heading").focus();
+    }, "year-bar");
+    const track = el("span");
+    track.setAttribute("aria-hidden","true");
+    track.style.setProperty("--portion", (100*n/max)+"%");
+    choice.append(el("span",part.year==="undated"?"Undated":part.year),track,el("span",whole.format(n)));
+    chart.append(choice);
+  }
+  host.append(chart);
+}
+
+function showResults({ count, results, years }) {
   // The archive can change after a result link is shared.
   const pages = Math.max(1, Math.ceil(count / pageSize));
   if (page > pages) {
@@ -175,6 +209,7 @@ function showResults({ count, results }) {
     return;
   }
   lastCount = count;
+  yearView(years,count);
   $("search-link").href = writeLocation(state(), null, page);
   $("search-link").hidden = !count;
   const list = $("results");
