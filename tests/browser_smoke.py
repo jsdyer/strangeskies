@@ -41,7 +41,10 @@ def test_rule(page,base):
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
-        assets=Path(temporary)/'assets';assets.mkdir();(assets/'tool-metrics.js').write_text('')
+        assets=Path(temporary)/'assets';assets.mkdir()
+        # The catalogue serves these shared scripts outside the project build.
+        for name in ('tool-metrics.js','tool-finder.js'):
+            (assets/name).write_text('')
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=temporary))
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
@@ -113,6 +116,7 @@ def main():
                 expect(page.locator('h1')).to_have_text('Find Canadian transport occurrence records')
                 page.get_by_role('link',name='Rail',exact=True).click()
                 assert page.url.endswith('occurrences.html#rail')
+                assert page.locator('script[src="/assets/tool-finder.js"]').count()==1
                 expect(page.locator('#rail')).to_be_in_viewport()
                 assert page.locator('a[href$=".csv"]').count()==8
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
