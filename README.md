@@ -1,7 +1,7 @@
 # Strange Skies Canada
 
 <!-- coolcode:guide -->
-Choose All years and expand Matching reports by occurrence year. Select a bar to read the reports behind it. Only matching years appear. Reporting and coverage can change between years. Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
+Move a marker across the 200-foot wildlife reporting boundary, add a witness or an alternative cause and open annual bird strike reports. Choose All years and expand Matching reports by occurrence year. Select a bar to read the reports behind it. Only matching years appear. Reporting and coverage can change between years. Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
 
 Open a report at one of eight matched Canadian airports and expand its passenger traffic entry to see boardings and arrivals for the occurrence year. The tool matches the aerodrome identifier and leaves missing years blank. Halifax Stanfield and Vancouver also have saved summaries.
 <!-- /coolcode:guide -->
@@ -29,6 +29,10 @@ The [Transport Canada Open Government dataset](https://open.canada.ca/data/en/da
 The builder joins exact CADORS numbers and associates aircraft events using the occurrence plus aircraft number. It retains unmatched aircraft events separately. The site shows the occurrence table's HTTP modification date, the latest event date in the snapshot and the build date as separate values. Publication can lag behind the actual events.
 
 Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+
+## [What counts as a wildlife strike?](https://coolcode.ca/strangeskies/wildlife-strikes/)
+
+The runway example uses Canadian Aviation Regulations 302.303 and Transport Canada AC 302-028, reviewed 6 December 2026. Check the two linked pages annually and after regulatory changes, then revise web/wildlife-strikes and tests together. A daily build regenerates the last eight available years from the same CADORS archive as search, counting a report once if any event or category is exactly Bird strike. Neither witnesses nor other causes are inferred from archive rows. The ft, witness, damage and other URL settings describe a fictional case.
 
 ## Published occurrence summaries
 

@@ -123,3 +123,6 @@ dialog::backdrop { background: #132018bb; }
 .year-bar span:last-child{text-align:right}
 
 .discover button:disabled, #reset:disabled { opacity: .6; cursor: wait; }
+.brand img,.sky-mark{vertical-align:middle;border-radius:.5rem;margin-right:.45rem}
+.hero{background:linear-gradient(120deg,#10272a,#223931);border-bottom-color:#92be90}
+.hero .sky-label{display:flex;align-items:center;color:#dbf596}

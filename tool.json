@@ -1,13 +1,15 @@
 {
   "id": "strangeskies",
   "title": "Strange Skies Canada",
-  "description": "Search aviation occurrence reports by location, year and event.",
+  "description": "Search aviation occurrence reports by location, year and event. Try the 200-foot wildlife strike rule and explore bird strike counts.",
   "category": "places",
   "tags": [
     "cadors",
     "airports",
     "flight",
-    "emergency"
+    "emergency",
+    "bird strikes",
+    "wildlife reporting"
   ],
   "icon": "plane",
   "url": "/strangeskies/",
@@ -20,6 +22,7 @@
     "cadence": "Daily"
   },
   "use_cases": [
+    {"title": "What counts as a bird strike at a Canadian airport?", "path": "wildlife-strikes/"},
     {
       "title": "Find Canadian transport occurrence records",
       "path": "occurrences.html"

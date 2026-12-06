@@ -1,0 +1,41 @@
+<!doctype html><html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What counts as a bird strike at a Canadian airport? The 200-foot rule</title>
+<meta name="description" content="Move a marker beside a runway to test Canada’s wildlife strike reporting rule. Compare witnesses, remains and aircraft damage, then explore CADORS bird strike reports.">
+<link rel="canonical" href="https://coolcode.ca/strangeskies/wildlife-strikes/">
+<meta property="og:title" content="Can an airport report a bird strike nobody saw?">
+<meta property="og:url" content="https://coolcode.ca/strangeskies/wildlife-strikes/">
+<link rel="icon" href="../sky.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="./runway.css">
+<script type="module" src="./runway.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<body><header class="mast"><nav class="wrap mast-inner"><a href="../" class="brand"><img src="../sky.svg" width="42" height="42" alt=""> Strange Skies Canada</a><a href="#archive">Bird strike reports ↓</a></nav></header>
+<main><div class="hero"><div class="wrap intro-box"><p class="eyebrow">Canadian airports · Wildlife reporting</p>
+<h1>Can an airport report a bird strike nobody saw?</h1>
+<p class="intro">Yes. At a certified Canadian airport, finding wildlife remains within 200 feet (60.96 metres) of a runway or airside pavement creates a presumption of a strike unless another cause of death is identified. The aircraft can be long gone.</p></div></div>
+<div class="wrap sheet">
+<section id="experiment" hidden><h2>Where was the bird found?</h2>
+<p>Imagine a straight runway with no other pavement nearby. A worker finds the remains of a bird. Start at 199 feet, move two feet farther away, then add a witness.</p>
+<div class="lab"><div class="scene">
+<div class="plan" aria-hidden="true"><div class="strip">RUNWAY</div><div class="zone">200 ft limit</div>
+<div class="measure"><span id="distance-tag"></span></div>
+<div class="marker"><svg viewBox="0 0 42 32"><path fill="#ffcd73" d="M2 27Q8 6 21 16Q23 4 40 4Q29 10 23 27Q14 15 2 27"/></svg></div></div>
+<label for="feet">Distance from pavement edge</label><output for="feet" id="read"></output>
+<input id="feet" type="range" min="0" max="400" step="1" value="199">
+<div class="steps"><button data-ft="199">199 ft</button><button data-ft="200">200 ft</button><button data-ft="201">201 ft</button><button data-ft="350">350 ft</button></div>
+</div><div class="evidence"><h3>What else is known?</h3>
+<label><input type="checkbox" id="other">Another cause explains these remains</label>
+<label><input type="checkbox" id="witness">A pilot reports a possible collision</label>
+<label><input type="checkbox" id="damage">Maintenance identifies wildlife damage</label>
+<div class="answer" aria-live="polite" aria-atomic="true"><strong id="outcome"></strong><p id="why"></p></div>
+<a id="share">Link to this example</a></div></div></section>
+<section><h2>What changes at 201 feet?</h2>
+<p>With no other evidence, the automatic presumption ends. A witness can still report a possible collision, even without remains. Damage attributed to wildlife also counts. Finding a different cause of death for one bird does not cancel independent evidence of a collision.</p>
+<h3>When must the airport report it?</h3>
+<p>The airport operator keeps records and can report each strike within 30 days or send the year’s strikes together before March 1 of the following year. Transport Canada encourages prompt reporting. Members of the public can also report voluntarily.</p>
+<p>Rules reviewed 6 December 2026. This simplified example assumes a certified airport. Check <a href="https://laws-lois.justice.gc.ca/eng/regulations/SOR-96-433/section-302.303.html">Canadian Aviation Regulations 302.303</a> and <a href="https://tc.canada.ca/en/aviation/reference-centre/advisory-circulars/advisory-circular-ac-no-302-028">Transport Canada’s reporting guidance</a> for the actual circumstances.</p></section>
+<section id="archive"><h2>How many CADORS reports say “Bird strike”?</h2>
+<p>Open any year to see the reports. Each CADORS number counts once when at least one event or category has that exact English label. The Canadian reporting system also holds some occurrences outside Canada.</p>
+<!-- annual -->
+<p>These preliminary records can change. The latest year may be incomplete. The separate wildlife reporting system has different coverage. More reports alone cannot establish higher risk or tell us which evidence led to a report.</p>
+<p><a href="../#year=&amp;event=Bird+strike">Search all years</a> · <a href="../occurrences.html">Other occurrence datasets</a> · <a href="/terminalpulse/">Airport traffic</a></p>
+<p><a href="https://open.canada.ca/data/en/dataset/a348c1d1-2392-4595-b5e2-c6a244a7e87f">Transport Canada CADORS data</a> · <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a></p></section>
+</div></main></body></html>

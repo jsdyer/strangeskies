@@ -1,0 +1,27 @@
+.wrap{max-width:1020px}
+.intro-box{padding:2rem 0}
+.intro-box h1{font-size:clamp(2rem,5vw,3.35rem);max-width:25ch}
+.sheet section{margin:1rem 0;padding:clamp(.9rem,3vw,2rem);background:var(--surface);border:1px solid var(--line);border-radius:.9rem}
+.sheet h2,.sheet h3{margin:0 0 .6rem}
+.lab{display:grid;grid-template-columns:1.12fr 1fr;gap:1rem}
+.scene{background:#142e30;color:white;padding:1rem;border-radius:.75rem}
+.plan{height:210px;position:relative;margin:0 18px 1rem 42px;background:#285553}
+.strip{position:absolute;right:100%;top:0;bottom:0;width:43px;writing-mode:vertical-rl;text-align:center;letter-spacing:.2em;font:700 .8rem monospace;background:#454c50;border-right:3px solid white;padding:0 7px;border-left:3px dashed white}
+.zone{height:100%;width:50%;background:#406852;border-right:2px dashed #dbf596;color:#dbf596;text-align:right;font:700 .76rem monospace;padding:.6rem .3rem}
+.measure{position:absolute;top:65%;width:var(--distance);height:3px;background:#ffcd73}
+.measure span{position:absolute;right:0;top:15px;transform:translateX(min(20px,var(--distance)));white-space:nowrap;color:#ffdc96;font-weight:800}
+.marker{position:absolute;left:var(--distance);top:65%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#12252b;border:2px solid #ffcd73}
+.scene label,.scene output{display:block;font:700 1rem/1.4 system-ui}
+.scene output{color:#ffdc96}
+#feet{width:100%;padding:0;accent-color:#dafa8b;min-height:40px;background:none}
+.steps{display:flex;flex-wrap:wrap;gap:.35rem}
+.steps button{padding:.4rem .6rem;border:1px solid #9abeb5;background:#193c40;color:white;min-height:44px;border-radius:.35rem}
+.steps button:hover{background:#315752}
+.evidence label{display:flex;align-items:center;gap:.6rem;font:inherit;min-height:48px;cursor:pointer}
+.evidence input{width:21px;height:21px;flex:none;margin:0;accent-color:#286866}
+.answer{padding:1rem;background:#e3efd3;border-left:5px solid #356a59;margin:1rem 0}
+.answer strong{font-size:1.25rem}
+.answer p{margin:.4rem 0 0}
+.series a{display:grid;align-items:center;grid-template-columns:4ch 1fr 7ch;gap:.7rem;margin:.4rem 0;min-height:40px;text-align:right;font-variant-numeric:tabular-nums}
+.series i{display:block;background:#236963;height:1rem}
+@media(max-width:720px){.lab{grid-template-columns:minmax(0,1fr)}}

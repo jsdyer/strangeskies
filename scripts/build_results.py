@@ -1,4 +1,5 @@
 """Summarize selected questions from the joined CADORS archive."""
+from datetime import date
 from html import escape
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
@@ -28,13 +29,14 @@ def write_page(directory, path, heading, description, body):
   <title>{escape(heading)} · CoolCode</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{canonical}">
+  <link rel="icon" href="{root}sky.svg">
   <link rel="stylesheet" href="{root}style.css">
 </head>
 <body class="occurrence-guide">
   <header class="mast"><div class="wrap mast-inner"><a class="brand" href="https://coolcode.ca/">CoolCode</a><a class="nav-link" href="{root}">Strange Skies Canada</a></div></header>
   <main id="main">
     <div class="hero"><div class="wrap guide-intro"><h1>{escape(heading)}</h1><p class="intro">{escape(description)}</p></div></div>
-    <div class="wrap workspace">{body}</div>
+    <div class="wrap workspace"><p><a href="{root}wildlife-strikes/">Try the wildlife strike reporting rule</a></p>{body}</div>
   </main>
 </body>
 </html>
@@ -96,6 +98,24 @@ def report(data, years, manifest, matches, filters, scope, related):
     </section>"""
 
 
+def wildlife(output, data, years, manifest):
+    path = output / "wildlife-strikes/index.html"
+    counts = [(year, sum(has_event(row, "Bird strike") for row in data[year])) for year in years]
+    maximum = max([1] + [n for _, n in counts])
+    bars = ''.join(
+        f'<a href="../#year={year}&amp;event=Bird+strike">{year}<i aria-hidden="true" '
+        f'style="width:{100*n/maximum:.2f}%"></i><strong>{n:,}</strong></a>'
+        for year, n in counts)
+    chart = (f'<p>Latest occurrence anywhere in this archive · {escape(manifest["latest"])}</p>'
+             f'<div class="series">{bars}</div>')
+    html = path.read_text(encoding="utf-8").replace("<!-- annual -->",chart)
+    if date.today() >= date(2027,12,6):
+        print("::warning::Review wildlife strike regulations and reporting guidance")
+        html = html.replace("Rules reviewed", "Review due. Confirm the current rule with Transport Canada. Rules reviewed")
+    path.write_text(html,encoding="utf-8")
+    return "https://coolcode.ca/strangeskies/wildlife-strikes/"
+
+
 def build_results(output, data, manifest):
     directory = output / "records"
     years = sorted((year for year in data if year.isdecimal()), reverse=True)[:8]
@@ -140,13 +160,12 @@ def build_results(output, data, manifest):
         content = report(data, years, manifest, predicate, filters, scope, related)
         if content is not None:
             pages.append((path, heading, description, content))
-    if not pages:
-        return False
     directory.mkdir()
     description = "Explore dated summaries of Transport Canada’s published civil aviation occurrence reports."
     links = "".join(f'<li><a href="{path}">{escape(heading)}</a><p>{escape(brief)}</p></li>' for path, heading, brief, _ in pages)
     urls = [write_page(directory, "", "Canadian aviation occurrence summaries", description,
                        f'<section class="report"><h2>Choose a report series</h2><ul>{links}</ul><p><a href="../">Search the CADORS archive</a> · <a href="../occurrences.html">Find TSB data by mode</a></p></section>')]
+    urls.append(wildlife(output, data, years, manifest))
     urls.extend(write_page(directory, *page) for page in pages)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for url in urls:

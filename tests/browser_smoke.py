@@ -10,6 +10,34 @@ SLUG='strangeskies'
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
+def test_rule(page,base):
+    page.goto(base)
+    page.get_by_role('link',name='Can an airport report a bird strike nobody saw?',exact=False).click()
+    expect(page.locator('#outcome')).to_contain_text('Presume')
+    page.click('[data-ft="200"]')
+    expect(page.locator('#read')).to_contain_text('60.96')
+    expect(page.locator('#outcome')).to_contain_text('Presume')
+    page.check('#other')
+    expect(page.locator('#outcome')).to_contain_text('No strike')
+    page.uncheck('#other')
+    page.click('[data-ft="201"]')
+    expect(page.locator('#outcome')).to_contain_text('No strike')
+    page.check('#witness')
+    expect(page.locator('#outcome')).to_contain_text('Report')
+    page.goto(page.locator('#share').get_attribute('href'))
+    page.reload()
+    expect(page.locator('#witness')).to_be_checked()
+    expect(page.locator('#feet')).to_have_value('201')
+    page.uncheck('#witness')
+    page.check('#damage')
+    expect(page.locator('#outcome')).to_contain_text('Report')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    year=page.locator('.series a').first
+    target=year.inner_text().split()[0]
+    year.click()
+    expect(page.locator('#event')).to_have_value('Bird strike',timeout=90000)
+    expect(page.locator('#year')).to_have_value(target)
+
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
@@ -88,6 +116,8 @@ def main():
                 expect(page.locator('#rail')).to_be_in_viewport()
                 assert page.locator('a[href$=".csv"]').count()==8
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                test_rule(page,f'http://127.0.0.1:{server.server_port}/{SLUG}/')
+                assert 'wildlife-strikes/' in (ROOT/'dist/sitemap.xml').read_text()
                 assert not errors,errors
                 assert not failed,failed
                 browser.close()
