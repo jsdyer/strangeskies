@@ -31,6 +31,7 @@ def write_page(directory, path, heading, description, body):
   <link rel="canonical" href="{canonical}">
   <link rel="icon" href="{root}sky.svg">
   <link rel="stylesheet" href="{root}style.css">
+<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
 </head>
 <body class="occurrence-guide">
   <header class="mast"><div class="wrap mast-inner"><a class="brand" href="https://coolcode.ca/">CoolCode</a><a class="nav-link" href="{root}">Strange Skies Canada</a></div></header>
