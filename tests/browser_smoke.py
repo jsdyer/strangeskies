@@ -38,6 +38,28 @@ def test_rule(page,base):
     expect(page.locator('#event')).to_have_value('Bird strike',timeout=90000)
     expect(page.locator('#year')).to_have_value(target)
 
+def test_pending_search(page):
+    # Hold the completed all-years response while retaining genuine progress
+    # events. No timing assumptions about the worker or fixture size.
+    page.evaluate("window.holdResult = true")
+    page.click('[data-discover="Iqaluit"]')
+    page.wait_for_function("typeof window.releaseResult === 'function'")
+    expect(page.locator('#status')).to_contain_text('year groups')
+    expect(page.locator('#results')).to_have_attribute('aria-busy', 'true')
+    expect(page.locator('#results')).to_contain_text('Iqaluit')
+    expect(page.locator('#results article, #results button, #year-view button')).to_have_count(0)
+    expect(page.locator('#search-link')).to_be_hidden()
+    expect(page.locator('#pagination')).to_be_hidden()
+    expect(page.locator('#page-number')).to_be_empty()
+    # Change the selection before releasing the obsolete no-match response.
+    page.click('#reset')
+    expect(page.locator('#results article')).to_have_count(1)
+    page.evaluate("window.releaseResult()")
+    expect(page.locator('#status')).to_contain_text('1 report · 2026')
+    expect(page.locator('#results article')).to_have_count(1)
+    expect(page.locator('#results')).not_to_have_attribute('aria-busy', 'true')
+
+
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
@@ -59,11 +81,26 @@ def main():
                 initial.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/')
                 expect(initial.locator('[data-discover="Iqaluit"]')).to_be_disabled()
                 initial.close()
+                page.add_init_script("""window.Worker = class extends Worker {
+                    constructor(...args) {
+                        super(...args);
+                        this.addEventListener("message", event => {
+                            if (!window.holdResult || event.data.type !== "found") return;
+                            window.holdResult = false;
+                            event.stopImmediatePropagation();
+                            window.releaseResult = () => this.dispatchEvent(
+                                new MessageEvent("message", {data: event.data})
+                            );
+                        });
+                    }
+                };""")
                 response=page.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/')
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#results article')).to_have_count(1)
+                test_pending_search(page)
                 page.click('[data-discover="Iqaluit"]')
+                expect(page.locator('#results')).to_contain_text('No occurrences found')
                 expect(page.locator('#query')).to_have_value('Iqaluit')
                 expect(page.locator('#year')).to_have_value('')
                 page.click('#reset')

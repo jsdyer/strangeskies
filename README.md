@@ -4,11 +4,13 @@
 Move a marker across the 200-foot wildlife reporting boundary, add a witness or an alternative cause and open annual bird strike reports. Choose All years and expand Matching reports by occurrence year. Select a bar to read the reports behind it. Only matching years appear. Reporting and coverage can change between years. Search a CADORS number or select a year and event category, then copy the report number into Transport Canada’s original query. The bulk files omit narratives, and the combined balloon, meteor, rocket and CIRVIS/UFO category does not establish an explanation. Use the transport occurrence guide to find separate TSB aviation, marine, rail and pipeline records and their field definitions.
 
 Open a report at one of eight matched Canadian airports and expand its passenger traffic entry to see boardings and arrivals for the occurrence year. The tool matches the aerodrome identifier and leaves missing years blank. Halifax Stanfield and Vancouver also have saved summaries.
+When you switch places or years, watch the progress count. The new list appears after all selected years have been checked.
 <!-- /coolcode:guide -->
 
 An independent CoolCode.ca explorer for Transport Canada civil aviation occurrence reports. The landing page shows the snapshot total and latest occurrence date before the search index loads. The official CADORS query is beside the archive search for visitors looking for a narrative.
 
 - Enter a complete CADORS number such as `2005O0014` to select the occurrence year automatically. The snapshot records exceptions where the number and occurrence years differ. Spaces and hyphens are optional. Other filters remain active. Use **Link to these search filters** to share the filters and current result page or **Copy report link** for an individual occurrence.
+- New searches clear old report cards, counts, page links and charts immediately. A progress message identifies the active search until its result is complete. A failed download is reported separately from zero matches. Later responses from superseded searches are ignored.
 - For repeated pages of the same search, the worker keeps the latest counts by year and skips downloading year files outside that result page. Changing filters rebuilds the counts.
 - Search by CADORS number, date, airfield, location, event, aircraft or operator. The search checks English and French fields where the source supplies both.
 - Filter by report type, year, province/territory/country, and occurrence or aircraft event. The initial view loads the latest year. Choose **All years** or a suggested search to explore the full history.

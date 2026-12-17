@@ -90,11 +90,22 @@ function schedule({ resetPage = true } = {}) {
   if (resetPage) page = 1;
   const filters = state();
   history.replaceState(null, "", writeLocation(filters, linked, page));
+  // Invalidate the old cards before the debounce and before any worker
+  // progress events. An all-years request may take many seconds.
+  lastCount = 0;
+  if (dialog.open) dialog.close();
   $("search-link").hidden = true;
+  $("search-link").removeAttribute("href");
+  $("page-number").textContent = "";
+  $("year-view").replaceChildren();
   $("pagination").hidden = true;
   $("year-view").hidden = true;
   $("status").textContent = "Searching the archive…";
   $("results").setAttribute("aria-busy", "true");
+  const scope = filters.year === "undated" ? "undated records" : filters.year || "all years";
+  const term = filters.q ? " for “" + filters.q + "”" : "";
+  $("results").replaceChildren(el("p", "Checking " + scope + term +
+    ". Matching reports will appear when the search finishes.", "hint"));
   clearTimeout(timer);
   const id = ++generation;
   timer = setTimeout(() => worker.postMessage({ type: "search", filters, page, id, linked }), 90);
