@@ -40,10 +40,16 @@ with tempfile.TemporaryDirectory() as temp:
  with patch('build.urlopen', side_effect=response) as fetch:
     build(ROOT/'dist',folder,True)
     assert fetch.call_count==1
+    assert not json.loads((ROOT/'dist/data/manifest.json').read_text())['comparison']['retained']
+    assert 'id="retention"' not in (ROOT/'dist/index.html').read_text()
  source=folder/'Occurrence_Information.csv'
  source.write_text(source.read_text().replace('2026-01-01','2025-10-01'))
  build(ROOT/'dist',folder,retained)
  restored=json.loads((ROOT/'dist/data/manifest.json').read_text())
+ assert restored['comparison']['retained'] and restored['comparison']['candidateLatest']=='2025-10-01'
+ assert restored['comparison']['candidateTotal']==27
+ assert restored['built']==json.loads((retained/'manifest.json').read_text())['built']
+ assert '27 reports through 2025-10-01' in (ROOT/'dist/index.html').read_text()
  assert restored['reportYears']=={'2025T0002':'2024'}
  assert restored['latest']=='2026-01-01' and restored['shards'][0]['year']=='2026'
  assert (ROOT/'dist/data/records-2026.json.gz').read_bytes()==(retained/'records-2026.json.gz').read_bytes()

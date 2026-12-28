@@ -309,7 +309,14 @@ def build(output, inputs, previous=None):
             "narrativeSearch": NARRATIVES, "tables": source,
         }
         if previous:
-            by_year, manifest = retain_newer_archive(data, by_year, manifest, previous)
+            candidate = manifest
+            by_year, manifest = retain_newer_archive(data, by_year, candidate, previous)
+            # Keep the archive's original date when the new export has less
+            # coverage. A comparison is evidence of a check, not a new edition.
+            manifest["comparison"] = {
+                "checked_at": candidate["built"], "retained": manifest is not candidate,
+                "candidateLatest": candidate["latest"], "candidateTotal": candidate["total"],
+            }
         # Reports are grouped by occurrence year, which can predate their identifier.
         # Derive exceptions after retention so they describe the actual published rows.
         manifest["reportYears"] = {
@@ -322,6 +329,14 @@ def build(output, inputs, previous=None):
         page = index.read_text(encoding="utf-8").replace(
             "{{ARCHIVE_COUNT}}", f"{manifest['total']:,} reports"
         ).replace("{{COVERAGE}}", coverage)
+        comparison = manifest.get("comparison")
+        if comparison and comparison["retained"]:
+            checked = date.fromisoformat(comparison["checked_at"][:10])
+            limit = date.fromisoformat(comparison["candidateLatest"])
+            page = page.replace("<!-- retention -->",
+                f'<p class="hint" id="retention">Showing the earlier archive. The export checked on {checked} UTC '
+                f'contained {comparison["candidateTotal"]:,} reports through {limit}, '
+                f'short of the saved coverage through {date.fromisoformat(manifest["latest"])}.</p>')
         picks = highlights(by_year, manifest["latest"])
         page = page.replace("<!-- highlights -->", picks).replace(
             "<!-- highlight-link -->", '<a href="#highlights">Explore the year in reports ↓</a> · ' if picks else ""
