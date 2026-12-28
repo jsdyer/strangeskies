@@ -27,6 +27,19 @@ with tempfile.TemporaryDirectory() as temp:
  # Exercise a publication regression using a complete, locally retained fixture.
  import json,shutil
  retained=folder/'previous';shutil.copytree(ROOT/'dist/data',retained)
+ from unittest.mock import patch
+ from io import BytesIO
+ def response(request, timeout):
+    url = request.full_url
+    assert url == 'https://coolcode.ca/strangeskies/data/manifest.json'
+    assert request.get_header("User-agent").startswith("CoolCode edition comparison/")
+    data=BytesIO((retained/'manifest.json').read_bytes())
+    data.status=200
+    data.geturl=lambda:url
+    return data
+ with patch('build.urlopen', side_effect=response) as fetch:
+    build(ROOT/'dist',folder,True)
+    assert fetch.call_count==1
  source=folder/'Occurrence_Information.csv'
  source.write_text(source.read_text().replace('2026-01-01','2025-10-01'))
  build(ROOT/'dist',folder,retained)

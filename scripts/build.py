@@ -208,7 +208,7 @@ def gather(conn):
     return by_year, sorted(kinds - {""}), sorted(regions), sorted(event_labels)
 
 
-PUBLISHED_DATA = "https://jsdyer.github.io/strangeskies/data/"
+PUBLISHED_DATA = "https://coolcode.ca/strangeskies/data/"
 
 
 def retain_newer_archive(data, by_year, manifest, previous):
@@ -216,7 +216,17 @@ def retain_newer_archive(data, by_year, manifest, previous):
     def read_file(name):
         if isinstance(previous, Path):
             return (previous / name).read_bytes()
-        with urlopen(urljoin(PUBLISHED_DATA, name), timeout=90) as response:
+        # Compare at the actual Pages custom domain. The old github.io
+        # redirect used the generic urllib client and could return HTTP 403.
+        url = urljoin(PUBLISHED_DATA, name)
+        request = Request(url, headers={
+            "User-Agent": "CoolCode edition comparison/1.0 (+https://coolcode.ca/strangeskies/)",
+            "Cache-Control": "no-cache",
+            "Accept-Encoding": "identity",
+        })
+        with urlopen(request, timeout=90) as response:
+            if response.geturl() != url or response.status != 200:
+                raise ValueError("Unexpected CADORS edition response")
             return response.read()
 
     retained = json.loads(read_file("manifest.json"))
