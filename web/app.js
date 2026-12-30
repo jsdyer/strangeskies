@@ -89,6 +89,9 @@ function schedule({ resetPage = true } = {}) {
   if (!meta) return;
   if (resetPage) page = 1;
   const filters = state();
+  const active = [filters.region, filters.kind, filters.event].filter(Boolean);
+  $("refine").querySelector("summary").textContent = active.length
+    ? "Filters · " + active.join(" · ") : "More filters";
   history.replaceState(null, "", writeLocation(filters, linked, page));
   // Invalidate the old cards before the debounce and before any worker
   // progress events. An all-years request may take many seconds.
@@ -121,7 +124,7 @@ function configure(manifest) {
   }
   for (const id of [...inputs, "reset"]) $(id).disabled = false;
   $("archive-count").textContent = `${whole.format(meta.total)} reports`;
-  $("coverage").textContent = meta.latest ? `Latest recorded occurrence: ${date(meta.latest)}` : "Occurrence date unavailable";
+  $("coverage").textContent = meta.latest ? `Through ${date(meta.latest)}` : "Occurrence date unavailable";
   const details = $("source-status");
   textPair(details, "Occurrence table modified", meta.sourceUpdated ? date(meta.sourceUpdated) : "Date unavailable");
   textPair(details, "Snapshot built", date(meta.built));
@@ -153,6 +156,7 @@ function readLocation(initialQuery = "") {
 function clear() {
   for (const id of inputs) $(id).value = id === "year" ? latestYear : "";
   query.value = "";
+  $("refine").open = false;
   linked = null;
   schedule();
   query.focus();
@@ -275,14 +279,21 @@ function detail(row) {
   detailPair(grid, "Occurrence", [row[TYPE], row[FR_TYPE]].filter(Boolean).filter((value, i, all) => all.indexOf(value) === i).join(" / ") || null);
   detailPair(grid, "Date and time", [date(row[DATE]), row[TIME], row[DAYLIGHT]].filter(Boolean).join(" · "));
   detailPair(grid, "Location", [reportPlace(row), row[REGION], row[COUNTRY]].filter(Boolean).filter((value, i, all) => all.indexOf(value) === i).join(" · "));
-  detailPair(grid, "Aerodrome", row[AIRFIELD_NAME] || row[AIRFIELD] || null);
-  detailPair(grid, "Transport Canada region", row[TC_REGION] || null);
+  const more = el("details", undefined, "full-report");
+  more.append(el("summary", "Report fields and aircraft"));
+  const fields = el("dl", undefined, "detail-grid");
+  more.append(fields);
+  detailPair(fields, "Aerodrome", row[AIRFIELD_NAME] || row[AIRFIELD] || null);
+  detailPair(fields, "Transport Canada region", row[TC_REGION] || null);
   detailPair(grid, "Fatalities and injuries", `${row[DEATHS] ?? "Unknown"} / ${row[INJURIES] ?? "Unknown"}`);
-  if (row[TSB]) detailPair(grid, "TSB occurrence number", row[TSB]);
+  if (row[TSB]) detailPair(fields, "TSB occurrence number", row[TSB]);
+  const summary = [...new Set(labels(row).map(pair => pair[0] || pair[1]).filter(Boolean))].slice(0, 3);
   content.replaceChildren(grid);
-  labelList(content, "Occurrence categories", row[CATEGORIES]);
-  labelList(content, "Occurrence events", row[EVENTS]);
-  labelList(content, "Other aircraft events", row[ORPHAN_EVENTS]);
+  if (summary.length) content.append(el("p", summary.join(" · "), "event-summary"));
+  content.append(more);
+  labelList(more, "Occurrence categories", row[CATEGORIES]);
+  labelList(more, "Occurrence events", row[EVENTS]);
+  labelList(more, "Other aircraft events", row[ORPHAN_EVENTS]);
   for (const aircraft of row[AIRCRAFT]) {
     const [registration, flight, make, model, operator, category, phase, damage, country, events] = aircraft;
     const aircraftGrid = el("dl", undefined, "detail-grid");
@@ -290,10 +301,10 @@ function detail(row) {
     detailPair(aircraftGrid, "Flight and registration", [flight, registration, country].filter(Boolean).join(" · ") || null);
     detailPair(aircraftGrid, "Operator", operator || null);
     detailPair(aircraftGrid, "Phase and damage", [phase, damage].filter(Boolean).join(" · ") || null);
-    content.append(el("h3", "Aircraft record"), aircraftGrid);
-    labelList(content, "Aircraft events", events);
+    more.append(el("h3", "Aircraft record"), aircraftGrid);
+    labelList(more, "Aircraft events", events);
   }
-  const instruction = el("p", "For a narrative where published, copy the number and paste it into Transport Canada’s CADORS Number field.", "detail-note");
+  const instruction = el("p", "For a written account, paste this number into Transport Canada’s CADORS Number field. Some reports have no narrative.", "detail-note");
   const status = el("p", "", "detail-note");
   status.setAttribute("role", "status");
   const actions = el("div", undefined, "detail-actions");
@@ -325,6 +336,7 @@ function detail(row) {
   );
   content.append(instruction, actions, status);
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 
 $("search-form").addEventListener("submit", event => { event.preventDefault(); linked = null; schedule(); });
@@ -350,6 +362,8 @@ for (const chip of document.querySelectorAll("[data-discover]")) {
     query.value = chip.dataset.mode === "event" ? "" : chip.dataset.discover;
     if (chip.dataset.mode === "event") $("event").value = chip.dataset.discover;
     schedule();
+    $("results-heading").focus();
+    $("results-heading").scrollIntoView({block: "start"});
   });
 }
 // Section anchors and the archive search share the URL fragment. Keep a

@@ -81,3 +81,7 @@ GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.y
 
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/strangeskies/actions) with the [published freshness data](https://coolcode.ca/strangeskies/data/manifest.json).
 <!-- /schedule-reliability -->
+
+### Quick search
+
+Start with an airport, place, aircraft, event or report number. The year stays in view and a complete number selects its occurrence year. More filters lists any active region, type or event. Examples and sources lead to the suggested searches, highlights, wildlife rule and official queries. Open a report for the core facts, its share link and expandable fields and aircraft.

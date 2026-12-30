@@ -64,7 +64,7 @@ def write_page(directory, path, heading, description, body):
   <header class="mast"><div class="wrap mast-inner"><a class="brand" href="https://coolcode.ca/">CoolCode</a><a class="nav-link" href="{root}">Strange Skies Canada</a></div></header>
   <main id="main">
     <div class="hero"><div class="wrap guide-intro"><h1>{escape(heading)}</h1><p class="intro">{escape(description)}</p></div></div>
-    <div class="wrap workspace"><p><a href="{root}wildlife-strikes/">Try the wildlife strike reporting rule</a></p>{body}</div>
+    <div class="wrap workspace">{body}<p><a href="{root}wildlife-strikes/">Try the wildlife strike reporting rule</a></p></div>
   </main>
 </body>
 </html>
@@ -103,8 +103,9 @@ def report(data, years, manifest, matches, filters, scope, related):
     return f"""
     <section class="report" aria-labelledby="totals">
       <h2 id="totals">Reported occurrences by year</h2>
-      <p>The archive contains <strong>{head_count:,} matching {"report" if head_count == 1 else "reports"} in {headline_year}</strong>. {scope}</p>
-      <p>The latest occurrence date anywhere in this snapshot is <time datetime="{escape(manifest["latest"])}">{escape(manifest["latest"])}</time>. The newest year can be incomplete, and later reports and amendments may change the counts.{edition}</p>
+      <p><strong>{head_count:,} matching {"report" if head_count == 1 else "reports"} in {headline_year}</strong>. {scope}</p>
+      <p>Through <time datetime="{escape(manifest["latest"])}">{escape(manifest["latest"])}</time>. Preliminary counts can change. The newest year may be incomplete.</p>
+      <details><summary>Archive dates</summary><p>Latest occurrence across all reports: {escape(manifest["latest"])}.{edition}</p></details>
       <div class="report-table" tabindex="0" role="region" aria-labelledby="totals"><table>
         <thead><tr><th scope="col">Occurrence year</th><th scope="col">Reports</th><th scope="col">Explore</th></tr></thead>
         <tbody>{"".join(totals)}</tbody>

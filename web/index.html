@@ -7,8 +7,8 @@
   <meta name="description" content="Search Transport Canada’s CADORS occurrence records by report number, airport, aircraft or event. Find the official query for narratives and browse dated report summaries.">
   <title>CADORS Search | Canadian Aviation Occurrence Reports · CoolCode</title>
   <link rel="icon" href="./sky.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=direct">
+  <script type="module" src="./app.js?v=direct"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <meta property="og:title" content="Strange Skies Canada · Search aviation occurrence reports">
 <meta property="og:description" content="Search Transport Canada’s CADORS archive by airport, aircraft, event or report number. Share individual records and find the official narrative search.">
@@ -18,42 +18,48 @@
 </head>
 <body>
 <a class="skip" href="#explore">Skip to search</a>
-<header class="mast">
-  <div class="wrap mast-inner">
-    <a href="https://coolcode.ca/" class="brand"><span aria-hidden="true">&gt;_</span> CoolCode.ca</a>
-    <a href="#sources" class="nav-link">Data &amp; sources ↓</a>
-  </div>
-</header>
 <main>
-  <section class="hero">
+  <section class="hero flight-search">
     <div class="wrap hero-grid">
       <div class="hero-content">
+        <div class="scope" aria-hidden="true"><span></span><i></i><b></b></div>
         <p class="eyebrow sky-label"><img class="sky-mark" src="./sky.svg" width="58" height="58" alt="">Strange Skies Canada</p>
-        <h1>Search CADORS aviation reports</h1>
-        <p class="intro">Use a report number, airport code or event to search Transport Canada’s Civil Aviation Daily Occurrence Reporting System. The records are preliminary and can be updated.</p>
-        <div class="search-choices"><a class="primary" href="#explore">Search occurrence records ↓</a><a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/q.aspx?lang=eng">Open Transport Canada’s CADORS query ↗</a></div><p><!-- highlight-link --><a href="./wildlife-strikes/">Can an airport report a bird strike nobody saw? Try the 200-foot rule →</a></p>
+        <h1>CADORS reports</h1>
+        <p class="intro">Preliminary aviation reports from Transport Canada.</p>
       </div>
       <aside class="source-panel" aria-label="Archive coverage">
-        <div class="scope" aria-hidden="true"><span></span><i></i><b></b></div>
-        <div><p class="eyebrow">CADORS ARCHIVE</p><strong id="archive-count">{{ARCHIVE_COUNT}}</strong><p id="coverage">{{COVERAGE}}</p></div>
+        <div><strong id="archive-count">{{ARCHIVE_COUNT}}</strong><p id="coverage">{{COVERAGE}}</p></div>
       </aside>
     </div>
   </section>
   <section id="explore" class="wrap workspace" aria-labelledby="search-heading">
     <div class="search-card">
-      <h2 id="search-heading">Search occurrence records</h2>
       <!-- retention -->
       <form id="search-form" role="search">
-        <label for="query">Location, airfield, aircraft, event or CADORS number</label>
-        <div class="input-row"><input type="search" id="query" name="q" maxlength="160" placeholder="Try Iqaluit, CYFB, laser, or 2004C2314" autocomplete="off"><button id="reset" disabled class="light-button" type="button">Clear filters</button></div>
-        <p class="hint" id="search-help">Start in the latest year or choose All years to compare matching report counts by year. Typing a full CADORS number selects its occurrence year. Other filters still apply. Text searches cover the published fields. Use <a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/ws.aspx?lang=eng">Transport Canada’s narrative word search</a> for words from a written account.</p>
-        <div class="filters">
-          <label for="year">Occurrence year<select id="year" disabled><option value="">All years</option></select></label>
+        <label id="search-heading" for="query">Airport, place, aircraft, event or report number</label>
+        <div class="input-row"><input type="search" id="query" name="q" maxlength="160" placeholder="Iqaluit, CYFB or 2004C2314" autocomplete="off"><button id="reset" disabled class="light-button" type="button">Reset</button></div>
+        <label for="year">Occurrence year<select id="year" disabled><option value="">All years</option></select></label>
+        <details id="refine"><summary>More filters</summary>
+          <div class="filters">
           <label for="region">Province, territory or country<select id="region" disabled><option value="">All recorded locations</option></select></label>
           <label for="kind">Report type<select id="kind" disabled><option value="">All types</option></select></label>
           <label for="event">Event or category<select id="event" disabled><option value="">All events</option></select></label>
         </div>
+        <p class="hint" id="search-help">Start in the latest year or choose All years to compare matching report counts by year. Typing a full CADORS number selects its occurrence year. Other filters still apply. Text searches cover the published fields. Use <a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/ws.aspx?lang=eng">Transport Canada’s narrative word search</a> for words from a written account.</p>
+        </details>
+        <a class="jump" href="#sources">Examples &amp; sources</a>
       </form>
+    </div>
+    <div class="results-layout">
+      <section aria-labelledby="results-heading">
+        <div class="results-header"><div><h2 id="results-heading" tabindex="-1">Matches</h2><p id="status" role="status" aria-live="polite">Loading the search index…</p></div></div>
+        <a id="search-link" hidden>Share search</a>
+        <div id="year-view" hidden></div>
+        <div id="results"></div>
+        <nav id="pagination" class="pagination" aria-label="Result pages" hidden><button id="previous" type="button" class="light-button">← Previous</button><span id="page-number"></span><button id="next" type="button" class="light-button">Next →</button></nav>
+      </section>
+      <aside id="sources" class="notebook">
+        <div class="search-choices"><a class="primary" href="#explore">Back to search ↑</a><a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/q.aspx?lang=eng">Open Transport Canada’s CADORS query ↗</a></div><p><!-- highlight-link --><a href="./wildlife-strikes/">Can an airport report a bird strike nobody saw? Try the 200-foot rule →</a></p>
       <div class="discover" aria-label="Suggested searches">
         <span>Explore</span>
         <button type="button" disabled data-discover="Weather balloon, meteor, rocket, CIRVIS/UFO" data-mode="event">Unusual observations</button>
@@ -62,17 +68,7 @@
         <button type="button" disabled data-discover="Iqaluit">Iqaluit</button>
         <button type="button" disabled data-discover="Resolute">Resolute Bay</button>
       </div>
-    </div>
     <!-- highlights -->
-    <div class="results-layout">
-      <section aria-labelledby="results-heading">
-        <div class="results-header"><div><p class="eyebrow">REPORTS</p><h2 id="results-heading" tabindex="-1">Occurrences</h2><p id="status" role="status" aria-live="polite">Loading the search index…</p></div></div>
-        <p><a id="search-link" hidden>Link to these search filters</a></p>
-        <div id="year-view" hidden></div>
-        <div id="results"></div>
-        <nav id="pagination" class="pagination" aria-label="Result pages" hidden><button id="previous" type="button" class="light-button">← Previous</button><span id="page-number"></span><button id="next" type="button" class="light-button">Next →</button></nav>
-      </section>
-      <aside id="sources" class="notebook">
         <p class="eyebrow">READING THE RECORDS</p>
         <h2>What gets reported?</h2>
         <p>CADORS logs preliminary aviation occurrences. The combined weather balloon, meteor, rocket and CIRVIS/UFO event label covers several kinds of reports. It does not establish what was seen.</p>
@@ -89,10 +85,16 @@
       </aside>
     </div>
   </section>
-<section><h2>Passenger traffic at Canadian airports</h2><p>Look up annual passenger movements and monthly screened passengers in <a href="https://coolcode.ca/terminalpulse/">Terminal Pulse</a>. CADORS reports and passenger counts cover different activities and cannot be divided to calculate an accident rate.</p></section>
+<section class="wrap"><h2>Passenger traffic at Canadian airports</h2><p>Look up annual passenger movements and monthly screened passengers in <a href="https://coolcode.ca/terminalpulse/">Terminal Pulse</a>. CADORS reports and passenger counts cover different activities and cannot be divided to calculate an accident rate.</p></section>
 </main>
+<div class="mast">
+  <div class="wrap mast-inner">
+    <a href="https://coolcode.ca/" class="brand"><span aria-hidden="true">&gt;_</span> CoolCode.ca</a>
+    <a href="#sources" class="nav-link">Data &amp; sources ↑</a>
+  </div>
+</div>
 <footer><div class="wrap footer-inner"><strong>Strange Skies Canada</strong><p>Source: Transport Canada. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p><a href="https://github.com/jsdyer/strangeskies">Source code ↗</a> <a href="https://coolcode.ca/report/?tool=strangeskies" referrerpolicy="no-referrer">Report an issue</a></div></footer>
-<dialog id="details" aria-labelledby="detail-title"><div class="dialog-header"><div><p class="eyebrow">CADORS OCCURRENCE</p><h2 id="detail-title"></h2></div><form method="dialog"><button class="light-button">Close ×</button></form></div><div id="detail-body"></div></dialog>
+<dialog id="details" aria-labelledby="detail-title"><div class="dialog-header"><div><p class="eyebrow">CADORS · PRELIMINARY</p><h2 id="detail-title"></h2></div><form method="dialog"><button class="light-button">Close ×</button></form></div><div id="detail-body"></div></dialog>
 <noscript><div class="wrap"><p>Enable JavaScript for search or <a href="https://wwwapps.tc.gc.ca/Saf-Sec-Sur/2/CADORS-SCREAQ/q.aspx?lang=eng">visit the original CADORS query</a>.</p></div></noscript>
 </body>
 </html>

@@ -143,11 +143,18 @@ def main():
                     'schema_version': 1, 'measure': 'Annual passenger movements',
                     'airports': {'YHZ': {'years': {'2026': 12345}}}}))
                 page.get_by_role('button', name='Test airport').click()
+                expect(page.locator('.full-report')).not_to_have_attribute('open','')
+                expect(page.get_by_role('button', name='Copy report link')).to_be_in_viewport()
+                page.locator('.full-report summary').click()
+                expect(page.locator('.full-report')).to_contain_text('Aerodrome')
                 page.get_by_text('Passenger traffic at YHZ in 2026').click()
                 expect(page.get_by_text('Statistics Canada recorded 12,345', exact=False)).to_be_visible()
                 page.keyboard.press('Escape')
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
+                    page.evaluate('scrollTo(0,0)')
+                    expect(page.locator('#query')).to_be_in_viewport()
+                    expect(page.locator('#results .report-title').first).to_be_in_viewport()
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px'
                 page.get_by_role('link',name='Find TSB air, marine, rail and pipeline occurrence records').click()
                 expect(page.locator('h1')).to_have_text('Find Canadian transport occurrence records')

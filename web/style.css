@@ -136,3 +136,52 @@ dialog::backdrop { background: #132018bb; }
 .highlight-grid a strong {display:block;margin-bottom:.3rem;text-decoration:underline;text-underline-offset:.17em;font-size:1.05rem}
 .highlight-grid a:is(:hover,:focus-visible) {outline:2px solid var(--card-edge,#286598);outline-offset:1px}
 .highlights{--card-wash:#e8f1f6;--card-edge:#41697c;--card-ink:#163341}.highlights h2,.highlights p{color:inherit}
+
+/* Keep the illustrated archive banner beside the lookup on wide screens. */
+.flight-search .hero-grid { gap:.45rem 2rem; padding-block:1rem; }
+.flight-search .hero-content { position:relative; isolation:isolate; }
+.flight-search .scope { inset:0 0 0 auto; width:clamp(66px,21vw,135px); z-index:-1; border-radius:50%; }
+.flight-search .scope span { width:100%; top:0; right:0; }
+.flight-search h1, .guide-intro h1 { font-size:clamp(1.55rem,3.4vw,2.45rem); line-height:1.08; letter-spacing:-.035em; margin:.25rem 0; max-width:42ch; }
+.flight-search .sky-mark { width:36px; height:36px; }
+.flight-search .sky-label { font-size:.72rem; }
+.flight-search .intro { max-width:78%; font-size:.91rem; line-height:1.35; margin:0; }
+.flight-search .source-panel { padding:0; height:auto; background:none; border:none; }
+.flight-search .source-panel strong, .flight-search #coverage { font:600 .85rem/1.4 var(--mono); margin:0; display:inline; }
+.flight-search #coverage::before { content:" · "; }
+#explore, .occurrence-guide .workspace { padding-top:1rem; }
+.guide-intro { padding-block:1.25rem; }
+.guide-intro .intro { margin-block:.5rem 0; }
+#search-form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.6rem 1rem; align-items:center; }
+#search-heading,.input-row,#refine { grid-column:1/-1; }
+.input-row { grid-template-columns:minmax(0,1fr) auto; margin:0; }
+.input-row button, #query, #year { min-height:44px; }
+#search-form label[for="year"] { display:flex; align-items:center; gap:.6rem; }
+#year { width:auto; margin:0; }
+#refine:not([open]) { grid-column:auto; }
+#refine summary, .full-report summary, .occurrence-guide summary { cursor:pointer; font-weight:650; overflow-wrap:anywhere; }
+#refine summary, .jump { font-size:.9rem; }
+#refine .filters { grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:.7rem 0; }
+#explore .results-layout { padding-top:.85rem; }
+.results-header>div { display:flex; gap:.75rem; align-items:baseline; flex-wrap:wrap; }
+#results-heading { font-size:1.1rem; margin:0; }
+#status { margin:0; }
+#search-link { font-size:.87rem; }
+#sources .search-choices a:not(.primary) { color:inherit; }
+#sources .search-choices { gap:.55rem; }
+#detail-title { font-size:1.3rem; }
+#details .detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:.92rem; margin:.6rem 0; }
+#details details { padding:.65rem 0; border-top:1px solid var(--line); }
+.event-summary { font-weight:650; margin:.6rem 0; }
+#details .detail-actions > * { min-height:42px; }
+@media (max-width:680px) {
+  .flight-search .source-panel strong, .flight-search #coverage { font-size:clamp(.68rem,3.1vw,.82rem); }
+  #search-form { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+  #search-form label[for="year"] { flex-wrap:wrap; gap:.25rem; }
+  #search-form .jump { grid-column:1 / -1; }
+  #refine:not([open]) { max-width:8rem; }
+  #refine:has(+.jump)[open] { grid-column:1/-1; }
+}
+#year-view { margin:.4rem 0; }
+#year-view > button { padding:.35rem .45rem; }
+#sources .discover { padding-bottom:.7rem; }
